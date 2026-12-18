@@ -100,7 +100,7 @@ document.getElementById('f').onload = function () {
   }
   try {
     /* 撮るときだけ＝うすく あらわれる 動きを 止めて、できあがりの すがたを 撮る（測る ときは 止めない） */
-    if (shot) { var st = d.createElement('style'); st.textContent = '*{-webkit-transition:none !important; transition:none !important;}'; d.head.appendChild(st); }
+    if (shot) { var st = d.createElement('style'); st.textContent = '*{-webkit-transition:none !important; transition:none !important; -webkit-animation:none !important; animation:none !important;}'; d.head.appendChild(st); }
     w.KJ.seed(7);
     if (meas('home')) { stop(); }
     w.KJ.ui.startBreath();
@@ -111,7 +111,8 @@ document.getElementById('f').onload = function () {
     if (meas('homeafter')) { stop(); }
     var ev = d.createEvent('MouseEvents'); ev.initEvent('mousedown', true, true); el('grown-btn').dispatchEvent(ev);
     w.setTimeout(function () {
-      meas('grown');
+      /* おとなのひと も 撮れる（#shot=grown） */
+      if (meas('grown')) { put('SHOT=grown'); document.getElementById('out').style.display = 'none'; return; }
       if (el('scr-grown').style.display === 'none') { errs.push('おとなのひと が ひらかない'); }
       put('MEASURED=' + n + ' MAXH=' + maxH + ' at ' + maxTag + ' PLAYED=' + played + ' PIC_MIN=' + minPic + ' ZOOM_MIN=' + minZoom);
       put('ERRS=' + errs.length + (errs.length ? ' ' + errs.join(' | ') : ''));

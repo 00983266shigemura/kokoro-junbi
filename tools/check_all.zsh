@@ -11,9 +11,14 @@ rm -f "$FAILFILE"
 {
 print "== 1/6 組み立て =="
 /usr/bin/python3 "$ROOT/tools/build_app.py" || touch "$FAILFILE"
-print "== 2/6 古い書き方だけか（src/app.js・src/ui.js・index.html） =="
+print "== 2/6 古い書き方だけか（src/kidui.js・src/app.js・src/ui.js・index.html）・KIDUI が 正本と 同じか =="
 /usr/bin/python3 "$ROOT/tools/check_es5.py" --selftest || touch "$FAILFILE"
-/usr/bin/python3 "$ROOT/tools/check_es5.py" "$ROOT/src/app.js" "$ROOT/src/ui.js" "$ROOT/index.html" || touch "$FAILFILE"
+/usr/bin/python3 "$ROOT/tools/check_es5.py" "$ROOT/src/kidui.js" "$ROOT/src/app.js" "$ROOT/src/ui.js" "$ROOT/index.html" || touch "$FAILFILE"
+# 共通の 見た目（KIDUI）は 全アプリ 共通＝正本（vault の kid_app/ui_kit）と 同じか
+for KF in kidui.css kidui.js; do
+  KM=$(md5 -q "$ROOT/src/$KF" 2>/dev/null); KO=$(md5 -q "/Users/shigemurasatoshi/dev/AI_Operating_Vault/30_generated/governance/cc_harness/kid_app/ui_kit/$KF" 2>/dev/null)
+  if [[ -n "$KM" && "$KM" == "$KO" ]]; then print "✓ $KF は 正本と 同じ（$KM）"; else print "✕ $KF が 正本と ちがう（$KM・$KO）"; touch "$FAILFILE"; fi
+done
 print "== 3/6 字の在庫（絵文字なし） =="
 /usr/bin/python3 "$ROOT/tools/check_chars.py" "$ROOT/index.html" "$ROOT/README.md" || touch "$FAILFILE"
 print "== 3b/6 子どもの画面の漢字（おとなのひと の画面は除く） =="

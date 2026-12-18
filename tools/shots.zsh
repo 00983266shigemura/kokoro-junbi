@@ -8,6 +8,6 @@ mkdir -p "$OUT"
 /usr/bin/python3 "$ROOT/tools/mkpage.py" > /dev/null || { print "✕ 無音の複製を作れない"; exit 1; }
 for s in "$@"; do
   "$CHROME" --headless=new --disable-gpu --no-sandbox --allow-file-access-from-files --virtual-time-budget=4000 \
-    --hide-scrollbars --window-size=1024,640 --screenshot="$OUT/$s.png" "file://$ROOT/tools/fit_check.html#shot=$s" > /dev/null 2>&1
+    --hide-scrollbars --window-size=1024,640 --blink-settings=preferredColorScheme=1 --screenshot="$OUT/$s.png" "file://$ROOT/tools/fit_check.html#shot=$s" > /dev/null 2>&1
   print "$OUT/$s.png"
 done

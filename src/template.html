@@ -12,154 +12,183 @@
 <title>こころの じゅんび</title>
 <!-- format-ok 年長の子が触るアプリ画面（デザインが主目的の成果物＝表示整形の規程は適用外。子どもの画面の文字は全てかな） -->
 <style>
-  :root{
-    --ground:#fbf6ee; --card:#ffffff; --ink:#1b1b1b; --ink-soft:#5c6670; --line:#e0d8cc;
-    --ao:#1f6fb8; --ao-bg:#e8f1fa; --daidai:#e8892b; --daidai-bg:#fdf1e2; --daidai-ink:#8a5200;
-    --momo:#f2b39a; --nashi:#9aa5ae; --on-accent:#ffffff; --ki:#f2c230;
-    color-scheme: light dark;
-  }
-  /* 暗い画面設定でも 絵（白地）が浮かないよう、地だけ すこし暗くする */
+/*KIDUI_CSS*/
+</style>
+<style>
+  /* ===== こころの じゅんび の 画面（v5＝見た目の 作りかえ。共通の 見た目は 上の KIDUI、ここは 並べ方と こころの 色）=====
+     こころの 色＝うすい もも と ラベンダーの 紙（ちえの もり の きみどり と 見分ける）。ふうせん は もも */
+  :root{ color-scheme: light dark; --ground:#fbf0f5; --ground2:#efdcef; --kokoro:#7c4a95; --fusen:#f9c3d6; --fusen-d:#e07aa0;
+    --shiro:#ffffff; --clear:rgba(255,255,255,0); --shade:rgba(60,30,60,0.12); --dim:rgba(0,0,0,0.18); }
+  /* 暗い 画面の 設定（新しい 端末で 開いた とき）＝紙と 字だけ 切りかえる（値は KIDUI と 同じ）。ボタンと 絵の 色は 明るい 画面と 同じ。
+     息子の iPad（iOS 10）には 暗い 画面が 無い＝ふだん 見るのは 明るい 色 */
   @media (prefers-color-scheme: dark){
-    :root{ --ground:#1b2026; --card:#262d35; --ink:#eef2f5; --ink-soft:#b0bcc7; --line:#46515c; --ao-bg:#173a57; --daidai-bg:#3f2f14; --daidai-ink:#f2b544;
-      --ao:#2f80c8; --daidai:#e8892b; --ki:#f2c230; --momo:#d99a82; --nashi:#6b7782; --on-accent:#ffffff; }
-    .pic img,.qbox img,.home-l img,.fin-l img{border-radius:10px;}
+    :root{
+      --ink:#eef1ec; --ink-soft:#b3bdb4; --line:#3b4640; --line-d:#2c352f; --card:#232b27; --paper:#2d3731;
+      --ground:#1d1720; --ground2:#261d2a; --ao-bg:#15344f; --ao-ink:#8cc4ff; --daidai-bg:#3f2f10; --daidai-ink:#ffc266;
+      --kokoro:#e0b6f0; --fusen:#f9c3d6; --fusen-d:#e07aa0; --shiro:#ffffff; --clear:rgba(255,255,255,0); --shade:rgba(0,0,0,0.3); --dim:rgba(0,0,0,0.18);
+      --ao:#2e86de; --ao-d:#1f64ad; --daidai:#ff9f1a; --daidai-d:#d47a00; --on-daidai:#4a2a00;
+      --murasaki:#9b6ce3; --murasaki-d:#7449b8; --momo:#f2668f; --momo-d:#c7446b; --mizu:#3fbdf0; --mizu-d:#1f93c4;
+      --ki:#ffd33d; --ki-d:#d9a800; --on-ki:#4a3a00; --nashi:#8f9aa5; --on-accent:#ffffff;
+    }
   }
-  *{box-sizing:border-box;}
   html{font-size:24px;}
-  html,body{margin:0; padding:0;}
-  body{ background:var(--ground); color:var(--ink); font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; font-size:0.92rem; line-height:1.55;
-    -webkit-text-size-adjust:100%; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:rgba(0,0,0,0); }
-  .screen{padding:10px 16px; max-width:1024px; margin:0 auto; overflow:hidden;}
-  h1{font-size:1.3rem; margin:4px 0;}
-  p{margin:6px 0;}
+  body{color:var(--ink); background-color:var(--ground);}
+  .screen{padding:8px 14px 6px; max-width:1024px; margin:0 auto; overflow:hidden;}
   img{display:block; max-width:100%; height:auto;}
-  button{ font-family:inherit; font-size:0.92rem; -webkit-appearance:none; appearance:none; border:0; border-radius:14px; padding:12px 22px; color:var(--on-accent); background:var(--ao); cursor:pointer; min-height:58px; }
-  button.sub{background:var(--nashi);}
-  button.small{font-size:0.62rem; min-height:0; padding:8px 14px;}
-  .note{color:var(--ink-soft); font-size:0.62rem;}
   .col-l{float:left; width:50%;}
   .col-r{float:right; width:48%;}
-  .clear{clear:both;}
 
-  /* はじめ */
-  .home-l{float:left; width:44%; text-align:center;}
-  .home-l img{margin:0 auto; max-height:300px; width:auto;}
-  .home-r{float:right; width:54%; padding-top:6px;}
-  .bubble{background:var(--card); word-break:keep-all; border:3px solid var(--line); border-radius:24px; padding:12px 18px; font-size:1rem; line-height:1.6; margin:8px 0 14px;}
-  #start-btn{font-size:1.25rem; padding:16px 44px; background:var(--daidai);}
-  .home-foot{clear:both; overflow:hidden; padding-top:10px;}
-  .home-foot #grown-btn{float:right;}
+  /* ---- 上の 帯（やめる・すすみぐあいの 玉・なまえ）---- */
+  .qbar{margin-bottom:6px;}
+  .qbar button.sub{float:left; margin-right:8px;}
+  .qbar .qt{font-size:0.83rem; color:var(--ink); margin-top:13px;}
+  .qbar #breath-skip{float:right; margin-right:0;}
 
-  /* ふうせん いき */
-  .breath{text-align:center;}
-  .breath .bubble{display:inline-block; font-size:0.83rem; margin:4px 0 8px;}
-  .ball-wrap{height:330px; position:relative;}
-  .ball{position:absolute; left:50%; top:50%; width:300px; height:300px; margin:-150px 0 0 -150px; border-radius:50%; background:var(--momo); border:6px solid var(--daidai);
+  /* ---- ふきだし（トイくんの ことば）---- */
+  .say{position:relative; display:inline-block; background:var(--card); border:3px solid var(--line-d); border-radius:22px; padding:8px 18px; font-size:0.83rem; line-height:1.5; word-break:keep-all; text-align:left;
+    -webkit-box-shadow:0 4px 0 var(--line); box-shadow:0 4px 0 var(--line);}
+  .say.big{display:block; font-size:0.92rem; line-height:1.6; padding:12px 20px;}
+
+  /* ---- はじめ＝ひだり：トイくん／みぎ：はじめる の タイル と ながれの 絵 ---- */
+  .home-l{float:left; width:37%; text-align:center; padding-top:36px;}
+  .home-l h1{margin:6px 0 4px; font-size:1.42rem; color:var(--kokoro); letter-spacing:0.04em; text-shadow:0 3px 0 var(--paper);}
+  .toi-pic{width:250px; height:250px; margin:6px auto 16px; border-radius:50%; background:var(--shiro); border:6px solid var(--fusen-d); overflow:hidden;}
+  .toi-pic img{width:212px; margin:40px auto 0;}
+  /* ふきだしの しっぽ（うえの トイくんへ）*/
+  .say.up:before{content:""; position:absolute; left:50%; top:-15px; margin-left:-12px; border-style:solid; border-width:0 12px 13px; border-color:var(--clear) var(--clear) var(--line-d);}
+  .say.up:after{content:""; position:absolute; left:50%; top:-10px; margin-left:-9px; border-style:solid; border-width:0 9px 10px; border-color:var(--clear) var(--clear) var(--card);}
+  .home-l .say{font-size:0.92rem; padding:8px 22px;}
+  .home-foot{margin-top:18px;}
+  #home-ver{display:block; margin-bottom:4px;}
+  #grown-btn{background:var(--clear); color:var(--ink-soft); font-weight:normal; font-size:0.54rem; min-height:40px; padding:6px 10px; -webkit-box-shadow:none; box-shadow:none; border:2px solid var(--line-d);}
+  .home-r{float:right; width:61%; padding-top:56px;}
+  #start-btn{display:block; width:100%; height:340px; padding:28px 10px 30px; border-radius:30px; font-size:1.67rem; letter-spacing:0.12em;
+    -webkit-box-shadow:inset 0 -10px 0 var(--dim), 0 5px 0 var(--shade); box-shadow:inset 0 -10px 0 var(--dim), 0 5px 0 var(--shade);}
+  #start-btn .gi{display:block; width:150px; height:150px; margin:0 auto 6px; color:var(--shiro);}
+  .gi svg,.si svg,.hi svg{display:block; width:100%; height:100%;}
+  /* ながれ（4つ）＝押せない 平らな しるし（立体に しない）*/
+  .steps{overflow:hidden; margin:22px 0 0; text-align:center;}
+  .step{float:left; width:22%; text-align:center;}
+  .step .si{display:block; width:72px; height:72px; margin:0 auto 4px; padding:12px; border-radius:50%; color:var(--shiro);}
+  .step b{display:block; font-size:0.75rem; line-height:1.3; word-break:keep-all;}
+  .step.s1 .si{background:var(--fusen-d);} .step.s2 .si{background:var(--ao);} .step.s3 .si{background:var(--daidai);} .step.s4 .si{background:var(--murasaki);}
+  .arw{float:left; width:4%; height:72px; line-height:72px; font-size:0.83rem; color:var(--ink-soft); text-align:center;}
+
+  /* ---- ふうせん いき ---- */
+  .br-l{float:left; width:52%;}
+  .br-r{float:right; width:46%; padding-top:24px;}
+  .ball-wrap{height:470px; position:relative;}
+  .ball{position:absolute; left:50%; top:50%; width:420px; height:420px; margin:-210px 0 0 -210px; border-radius:50%; background:var(--fusen); border:8px solid var(--fusen-d);
     -webkit-transform:scale(0.35); transform:scale(0.35); -webkit-transition:-webkit-transform 4s ease-in-out; transition:transform 4s ease-in-out;}
+  .ball:before{content:""; position:absolute; left:20%; top:14%; width:22%; height:16%; border-radius:50%; background:var(--shiro); opacity:0.7;}
   .ball.big{-webkit-transform:scale(1); transform:scale(1);}
-  .ball-say{position:absolute; left:0; right:0; top:44%; font-size:1.5rem; font-weight:bold; color:var(--ink);}
-  .breath-foot button{margin:0 8px;}
+  .ball-say{position:absolute; left:0; right:0; top:50%; margin-top:-0.8em; text-align:center; font-size:1.67rem; line-height:1.6; color:var(--ink); text-shadow:0 2px 0 var(--paper), 2px 0 0 var(--paper), -2px 0 0 var(--paper), 0 -2px 0 var(--paper);}
+  .br-r .say{margin-bottom:22px;}
+  #breath-next{display:block; width:100%;}
 
-  /* クイズ */
-  .bar{overflow:hidden; font-size:0.75rem; color:var(--ink-soft); margin-bottom:6px;}
-  .bar #play-back{float:left; margin-right:12px;}
-  .bar .stars{float:right; font-size:1rem; letter-spacing:2px; color:var(--ki); margin-top:4px;}
-  .bar .stars .off{color:var(--line);}
-  .bar #play-title{display:inline-block; margin-top:8px; font-weight:bold; color:var(--ink);}
-  .qbox{background:var(--card); border:3px solid var(--line); border-radius:18px; padding:10px; text-align:center;}
-  .qbox img{margin:0 auto 6px; max-height:300px; width:auto;}
-  .qbox img.tiny{max-height:110px;}
-  .qtext{font-size:1.04rem; font-weight:bold; line-height:1.45; word-break:keep-all;}
-  .choice{display:block; width:100%; word-break:keep-all; margin:0 0 16px; text-align:left; background:var(--card); color:var(--ink); border:4px solid var(--line); border-radius:18px; padding:18px 18px; font-size:1rem; line-height:1.4; min-height:110px;}
-  .choice .mark{display:block; font-size:0.67rem; font-weight:bold; min-height:1.2em;}
-  .choice.right{border-color:var(--ao); background:var(--ao-bg);}
-  .choice.right .mark{color:var(--ao);}
-  .choice.wrong{border-color:var(--daidai); background:var(--daidai-bg);}
-  .choice.wrong .mark{color:var(--daidai-ink);}
-  .msg{font-size:0.92rem; font-weight:bold; min-height:1.5em; margin:4px 0; text-align:center;}
-  .msg.good{color:var(--ao);} .msg.warn{color:var(--daidai-ink);}
-  .reveal{background:var(--card); border:3px solid var(--ao); border-radius:18px; padding:8px; text-align:center;
-    opacity:0; -webkit-transition:opacity 0.6s; transition:opacity 0.6s;}
-  .reveal.show{opacity:1;}
-  .pic{position:relative; margin:0 auto; max-width:100%;}
-  .pic img{width:100%;}
-  .ring{position:absolute; border:5px solid var(--daidai); border-radius:50%; -webkit-animation:pulse 1.2s ease-in-out infinite; animation:pulse 1.2s ease-in-out infinite;}
-  @-webkit-keyframes pulse{0%{-webkit-transform:scale(1.0);}50%{-webkit-transform:scale(1.15);}100%{-webkit-transform:scale(1.0);}}
-  @keyframes pulse{0%{transform:scale(1.0);}50%{transform:scale(1.15);}100%{transform:scale(1.0);}}
-  .yaku{font-size:1rem; word-break:keep-all; font-weight:bold; color:var(--ao); margin:6px 0 2px; line-height:1.4;}
-  .tip{font-size:0.75rem; color:var(--ink-soft); margin:2px 0;}
-  .card2{overflow:hidden; text-align:left;}
-  .card2 .half{margin:0 0 8px; border:3px solid var(--line); border-radius:14px; padding:6px 12px; font-size:0.83rem; line-height:1.45;}
-  .card2 ul{margin:2px 0; padding-left:1.1em;}
-  .card2 .half b{display:block; font-size:0.92rem;}
-  .card2 .quiet{border-color:var(--ao);} .card2 .talk{border-color:var(--daidai);}
-  #next-btn{font-size:1.04rem; padding:12px 40px; margin-top:6px;}
-  .bar .kotoba-got{float:right; margin:6px 14px 0 0; font-weight:bold; color:var(--ink-soft);}
-  .bar .kotoba-got span{display:inline-block; width:1.3em; height:1.3em; line-height:1.2em; text-align:center; margin-left:4px; border:2px dashed var(--line); border-radius:50%; color:var(--ink-soft);}
-  .bar .kotoba-got span.on{border:2px solid var(--ao); background:var(--ao); color:var(--on-accent);}
-  /* こたえの 画面＝もんだいを けして、絵を できるだけ おおきく（はばは ui.js の sizePic が きめる） */
+  /* ---- クイズ＝ひだり：もんだいの 絵と といかけ／みぎ：えらぶ カード ---- */
+  .qbar #play-title{font-size:0.83rem; color:var(--ink); margin-top:13px;}
+  .kotoba-got{float:right; font-size:0.75rem; color:var(--ink-soft); margin-top:12px;}
+  .qbar > .kotoba-got{margin:6px 0 0 0;}
+  .kotoba-got span{display:inline-block; width:36px; height:36px; line-height:30px; text-align:center; margin-left:6px; border:3px dashed var(--line-d); border-radius:50%; color:var(--ink-soft); background:var(--paper); font-size:0.75rem;}
+  .kotoba-got span.on{border:3px solid var(--daidai-d); background:var(--daidai); color:var(--on-daidai);}
+  #scr-play .qbox{margin:0; padding:12px;}
+  .qbox img{margin:0 auto 8px; max-height:330px; width:auto; border-radius:14px;}
+  .qbox img.tiny{max-height:120px;}
+  #choices .choice{display:block; width:100%; max-width:none; margin:0 0 16px; text-align:left; color:var(--ink); padding:14px 22px 18px; min-height:156px; font-size:1.08rem; line-height:1.4; word-break:keep-all; border-radius:24px;}
+  #choices .choice .mark{display:block; text-align:left; font-size:0.75rem; min-height:1.3em; line-height:1.3;}
+  #choices.three .choice{min-height:108px; padding:10px 20px 12px; margin-bottom:14px;}
+  #scr-play .col-l .msg{margin:10px 0 0;}
+
+  /* ---- こたえの 画面（主役）＝もんだいを けして、絵を できるだけ おおきく（はばは ui.js の sizePic が きめる）---- */
   .revealing .col-l,.revealing #choices{display:none;}
   .revealing .col-r{float:none; width:100%;}
-  .revealing .reveal{overflow:hidden; text-align:left; padding:8px;}
-  .rv-l{float:left; width:74%;}
-  .rv-r{float:right; width:25%; text-align:center;}
-  .rv-r .msg{margin:0 0 4px; font-size:0.75rem; word-break:keep-all;}
-  .rv-r .yaku{font-size:0.92rem; margin:4px 0;}
-  .rv-r .tip{word-break:keep-all; font-size:0.67rem;}
-  .rv-r #next-btn{padding:10px 30px; margin-top:4px;}
-  .rv-zoom{font-size:0.58rem; color:var(--ink-soft); margin:4px 0;}
-  .kotoba{border:4px solid var(--daidai); background:var(--daidai-bg); border-radius:16px; padding:6px 8px; margin:0 0 6px; word-break:keep-all;}
-  .kotoba .kh{display:block; font-size:0.62rem; font-weight:bold; color:var(--daidai-ink);}
-  .kotoba b{display:block; font-size:0.92rem; line-height:1.35; color:var(--ink);}
-  .kotoba .ks{display:block; font-size:0.58rem; color:var(--ink-soft);}
+  .reveal{background:var(--card); border:3px solid var(--line); border-radius:var(--ku-r); padding:8px; overflow:hidden; text-align:left;
+    -webkit-box-shadow:0 5px 0 var(--line-d); box-shadow:0 5px 0 var(--line-d);
+    opacity:0; -webkit-transition:opacity 0.5s; transition:opacity 0.5s;}
+  .reveal.show{opacity:1;}
+  .rv-l{float:left; width:75%;}
+  .rv-r{float:right; width:24%; text-align:center;}
+  .pic{position:relative; margin:0 auto; max-width:100%;}
+  .pic img{width:100%; border-radius:12px;}
+  /* トイくんの いる ところ＝だいだいの わ。出た ときに 2回だけ ふくらむ（止まらない 動きは 入れない） */
+  .ring{position:absolute; border:6px solid var(--daidai); border-radius:50%; -webkit-box-shadow:0 0 0 3px var(--shiro); box-shadow:0 0 0 3px var(--shiro);
+    -webkit-animation:ring 0.9s ease-in-out 2; animation:ring 0.9s ease-in-out 2;}
+  @-webkit-keyframes ring{0%{-webkit-transform:scale(1);}50%{-webkit-transform:scale(1.15);}100%{-webkit-transform:scale(1);}}
+  @keyframes ring{0%{transform:scale(1);}50%{transform:scale(1.15);}100%{transform:scale(1);}}
+  .rv-r .msg{margin:0 0 6px; font-size:0.75rem; padding:3px 8px;}
+  /* やくそく＝しるしと 文を 同じ 行から（たかさを へらす）*/
+  .yaku-box{margin:2px 0 4px; font-size:0.88rem; line-height:1.4; word-break:keep-all;}
+  .yaku-h{display:inline-block; font-size:0.63rem; line-height:1.5; background:var(--ao); color:var(--on-accent); border-radius:12px; padding:0 10px; vertical-align:2px;}
+  .yaku{color:var(--ao-ink);}
+  .tip{font-size:0.75rem; color:var(--ink-soft); margin:2px 0 4px; word-break:keep-all; line-height:1.4;}
+  .rv-zoom{font-size:0.67rem; line-height:1.35; color:var(--ink-soft); font-weight:normal; margin:2px 0 4px; word-break:keep-all;}
+  .rv-r #next-btn{display:block; width:100%; font-size:1rem; min-height:64px; padding:10px 4px 14px; margin-top:2px;}
+  /* だいじな ことば（とちゅうで 出す・こえに だす）*/
+  .kotoba{border:4px solid var(--daidai); background:var(--daidai-bg); border-radius:18px; padding:6px 8px 8px; margin:0 0 6px; word-break:keep-all;
+    -webkit-box-shadow:0 4px 0 var(--daidai-d); box-shadow:0 4px 0 var(--daidai-d);}
+  .kotoba .kh{display:inline-block; font-size:0.58rem; background:var(--daidai); color:var(--on-daidai); border-radius:10px; padding:0 10px;}
+  .kotoba b{display:block; font-size:0.92rem; line-height:1.35; color:var(--ink); margin:4px 0 2px;}
+  .kotoba .ks{display:block; font-size:0.58rem; color:var(--daidai-ink);}
   .kotoba.new{-webkit-animation:pop 0.6s ease-out 1; animation:pop 0.6s ease-out 1;}
   @-webkit-keyframes pop{0%{-webkit-transform:scale(0.6);}70%{-webkit-transform:scale(1.08);}100%{-webkit-transform:scale(1);}}
   @keyframes pop{0%{transform:scale(0.6);}70%{transform:scale(1.08);}100%{transform:scale(1);}}
+  /* おともだち の こたえ＝しずかに する とき／なかよく はなす とき */
+  .card2{overflow:hidden; text-align:left;}
+  .card2 .half{margin:0 0 12px; border:4px solid var(--ao); border-radius:20px; padding:10px 18px 12px; font-size:1rem; line-height:1.55; background:var(--paper);}
+  .card2 ul{margin:4px 0 0; padding-left:1.2em;}
+  .card2 .half b{display:inline-block; font-size:1.04rem; color:var(--on-accent); background:var(--ao); border-radius:14px; padding:2px 16px;}
+  .card2 .talk{border-color:var(--murasaki);} .card2 .talk b{background:var(--murasaki);}
   /* 絵だけを 画面いっぱいに（絵を さわると きりかわる） */
-  .zoom .bar,.zoom .rv-r{display:none;}
+  .zoom .qbar,.zoom .rv-r{display:none;}
   .zoom .rv-l{float:none; width:100%;}
-  .zoom .reveal{border:0; padding:0;}
+  .zoom .reveal{border:0; padding:0; background:var(--clear); -webkit-box-shadow:none; box-shadow:none;}
 
-  /* 3つの ことば */
-  .magic{display:block; width:100%; margin:0 0 12px; text-align:left; background:var(--card); color:var(--ink); border:4px dashed var(--line); border-radius:18px; padding:12px 18px; min-height:96px;}
-  .magic b{display:block; font-size:1.08rem;}
-  .magic span{display:block; font-size:0.67rem; color:var(--ink-soft);}
+  /* ---- 3つの ことば（おもいだす）---- */
+  .mg-l{float:left; width:33%; text-align:center; padding-top:4px;}
+  .mg-l .toi-pic{width:190px; height:190px;}
+  .mg-l .toi-pic img{width:166px; margin-top:28px;}
+  .mg-r{float:right; width:65%;}
+  .magic{display:block; width:100%; margin:0 0 14px; text-align:left; background:var(--card); color:var(--ink); border:4px dashed var(--line-d); border-radius:22px; padding:12px 18px 14px; min-height:124px; overflow:hidden;
+    -webkit-box-shadow:0 6px 0 var(--line-d); box-shadow:0 6px 0 var(--line-d);}
+  .magic.press{-webkit-box-shadow:0 2px 0 var(--line-d); box-shadow:0 2px 0 var(--line-d);}
+  .magic b{display:block; font-size:1.04rem; line-height:1.5; overflow:hidden;}
+  .magic .sb{display:block; font-size:0.75rem; color:var(--ink-soft); font-weight:normal; overflow:hidden;}
   .magic b i{font-style:normal;}
-  .magic .tl{display:inline-block; min-width:2.6em; text-align:center; margin-left:4px; padding:0 8px; border-bottom:4px solid var(--daidai); color:var(--daidai-ink);}
-  .magic.open .tl{border-bottom-color:var(--ao); color:var(--ao); font-size:1.2em;}
-  .magic.open{border-style:solid; border-color:var(--ao); background:var(--ao-bg);}
-  #choices.three .choice{min-height:84px; padding:12px 18px; margin-bottom:12px;}
-  .magic .num{float:left; font-size:1.5rem; font-weight:bold; color:var(--daidai); margin-right:14px; line-height:1.6;}
+  .magic .tl{display:inline-block; min-width:2.6em; text-align:center; margin-left:4px; padding:0 8px; border-bottom:5px solid var(--daidai); color:var(--daidai-ink);}
+  .magic .num{float:left; width:52px; height:52px; line-height:46px; text-align:center; border-radius:50%; background:var(--daidai); color:var(--on-daidai); border:3px solid var(--daidai-d); font-size:1.08rem; margin:4px 16px 0 0;}
+  .magic.open{border-style:solid; border-color:var(--ao); background:var(--ao-bg); -webkit-box-shadow:0 6px 0 var(--ao-d); box-shadow:0 6px 0 var(--ao-d);}
+  .magic.open .tl{border-bottom-color:var(--ao); color:var(--ao-ink); font-size:1.15em;}
+  .magic.open .num{background:var(--ao); border-color:var(--ao-d); color:var(--on-accent);}
+  .mg-foot{text-align:right;}
 
-  /* さいご */
-  .fin-l{float:left; width:38%; text-align:center;}
-  .fin-l img{margin:0 auto; max-height:420px; width:auto;}
-  .fin-r{float:right; width:60%;}
-  .omamori{font-size:1.25rem; letter-spacing:3px; color:var(--ki);}
-  .omamori span{display:block; letter-spacing:0; font-size:0.83rem; font-weight:bold;}
+  /* ---- さいご＝ひだり：ぎゅっ の 絵／みぎ：ほし・おまもり・ことば ---- */
+  .fin-l{float:left; width:36%; text-align:center;}
+  .fin-pic{display:inline-block; background:var(--shiro); border:5px solid var(--fusen-d); border-radius:28px; padding:8px; -webkit-box-shadow:0 5px 0 var(--line-d); box-shadow:0 5px 0 var(--line-d);}
+  .fin-pic img{max-height:540px; width:auto; border-radius:18px;}
+  .fin-r{float:right; width:62%; padding-top:6px;}
+  #fin-title{float:none; font-size:1.25rem; color:var(--kokoro); word-break:keep-all; margin:2px 0 4px;}
+  #fin-stars{font-size:1.75rem; letter-spacing:4px; white-space:nowrap;}
+  .omamori{display:inline-block; font-size:0.75rem; background:var(--ki); color:var(--on-ki); border-radius:14px; padding:2px 16px; margin:2px 0 10px;}
+  #fin-msg{font-size:1rem; line-height:1.7; padding:14px 22px;}
+  .hug{margin:18px 0 22px; font-size:1.04rem; color:var(--momo-d);}
+  .hug .hi{display:inline-block; width:40px; height:40px; vertical-align:-12px; margin-right:8px; color:var(--momo);}
 
-  /* おとなのひと */
-  .grown{background:var(--card); border:2px solid var(--line); border-radius:16px; padding:10px 14px; font-size:0.58rem; line-height:1.45;}
-  .grown label{display:block; margin-top:4px;}
-  .grown select,.grown input{font-size:0.67rem; padding:4px; border:1px solid var(--line); border-radius:8px; width:100%; color:var(--ink); background:var(--card);}
-  .grown h3{margin:4px 0; font-size:0.67rem;}
-  .grown ul{margin:2px 0; padding-left:1.2em;}
+  /* ---- おとなのひと（大人の 画面）---- */
+  #scr-grown .head{margin-bottom:6px;}
+  #grown-back{float:left; margin:6px 14px 0 0;}
+  .grown{overflow:hidden;}
   .grown li{margin:1px 0;}
   .grown-l{float:left; width:40%;} .grown-r{float:right; width:57%;}
-  .head{overflow:hidden;} .head h1{float:left;} .head .right{float:right; margin-top:8px;}
 
-  /* 押した 手ごたえ（K26・おかえりクエスト の .card.press と 同じ 形）＝さわると 0.05びょうで へこみ、はなすと いきすぎて もどる */
-  button,#rv-pic{ -webkit-transition:-webkit-transform 0.22s cubic-bezier(0.34,1.56,0.64,1); transition:transform 0.22s cubic-bezier(0.34,1.56,0.64,1); }
-  button.press,#rv-pic.press{ -webkit-transform:scale(0.92); transform:scale(0.92); -webkit-transition-duration:0.05s; transition-duration:0.05s; }
-
-  /* エラーの 帯（K30）＝ふだんは 出さない。思わぬ エラーの ときだけ 画面の 下に 出す */
-  #err-band{display:none; position:fixed; left:0; right:0; bottom:0; z-index:50; background:var(--daidai-bg); color:var(--ink); border-top:4px solid var(--daidai); padding:6px 16px 8px; cursor:pointer;}
-  #err-band-h{display:block; font-size:0.83rem; font-weight:bold; color:var(--daidai-ink);}
-  #err-band-x{float:right; font-size:0.62rem; margin-top:4px; color:var(--ink-soft);}
-  #err-band-raw{display:block; font-size:0.5rem; color:var(--ink-soft); font-family:monospace; word-break:break-all; max-height:3em; overflow:hidden;}
+  /* ---- エラーの 帯（K30）＝ふだんは 出さない。思わぬ エラーの ときだけ 画面の 下に 出す（帯の 形は KIDUI）---- */
+  #err-band{display:none; cursor:pointer;}
+  #err-band-h{display:block; font-size:0.83rem; color:var(--daidai-ink);}
+  #err-band-x{float:right; font-size:0.62rem; margin-top:4px; color:var(--ink-soft); font-weight:normal;}
+  #err-band-raw{display:block; font-size:0.5rem; color:var(--ink-soft); font-weight:normal; font-family:monospace; word-break:break-all; max-height:3em; overflow:hidden;}
 
   @media (max-width:760px){
-    .col-l,.col-r,.home-l,.home-r,.fin-l,.fin-r,.grown-l,.grown-r{float:none; width:100%;}
+    .col-l,.col-r,.home-l,.home-r,.fin-l,.fin-r,.grown-l,.grown-r,.br-l,.br-r,.mg-l,.mg-r{float:none; width:100%;}
   }
 </style>
 <script>
@@ -198,34 +227,51 @@
 <!-- ===== エラーの 帯（K30・ふだんは 出さない） ===== -->
 <div id="err-band"><span id="err-band-x">さわると とじる</span><span id="err-band-h">ごめんね。うまく うごかなかったよ</span><span id="err-band-raw"></span></div>
 
-<!-- ===== はじめ ===== -->
+<!-- ===== はじめ（v5＝説明の 文は 外して、トイくんの ひとことと 絵の タイルに した） ===== -->
 <div id="scr-home" class="screen">
-  <div class="home-l"><img id="home-img" alt=""></div>
-  <div class="home-r">
+  <div class="home-l">
     <h1>こころの じゅんび</h1>
-    <div class="bubble">きょうは とくべつの ひ。<br>どんな ことに ちゅうい したら いいかな？<br>トイくんと いっしょに たしかめよう。</div>
-    <p><button id="start-btn">はじめる</button></p>
-    <p id="home-len" class="note"></p>
+    <div class="toi-pic"><img id="home-img" alt=""></div>
+    <div class="say up">いっしょに たしかめよう</div>
+    <div class="home-foot">
+      <span id="home-ver" class="note"></span>
+      <button id="grown-btn" class="sub small">おとなのひと（ながおし）</button>
+    </div>
   </div>
-  <div class="home-foot">
-    <span id="home-ver" class="note"></span>
-    <button id="grown-btn" class="sub small">おとなのひと（ながおし）</button>
+  <div class="home-r">
+    <button id="start-btn" class="go"><span class="gi"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" d="M24 4c-8 0-13 6-13 13 0 8 7 15 13 17 6-2 13-9 13-17 0-7-5-13-13-13z"/><path fill="currentColor" d="M21 34h6l-3 4z"/><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M24 38c-3 3 3 5 0 8"/><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M17 14c1-3 3-4 5-4"/></svg></span>はじめる</button>
+    <!-- ながれ＝押せない しるし（いき・ばめん・ことば・ぎゅっ） -->
+    <div class="steps">
+      <div class="step s1"><span class="si"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M24 5c-7 0-12 5-12 12 0 7 6 13 12 15 6-2 12-8 12-15 0-7-5-12-12-12zM24 32c-3 3 3 6 0 11"/></svg></span><b>ふうせん いき</b></div>
+      <div class="arw">&gt;</div>
+      <div class="step s2"><span class="si"><svg viewBox="0 0 48 48" aria-hidden="true"><rect fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" x="5" y="9" width="38" height="30" rx="4"/><circle fill="currentColor" cx="17" cy="20" r="4"/><path fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" d="M7 36l12-10 8 7 6-5 9 8"/></svg></span><b id="home-len">ばめん 10</b></div>
+      <div class="arw">&gt;</div>
+      <div class="step s3"><span class="si"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" d="M8 7h32a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H22l-10 9v-9H8a4 4 0 0 1-4-4V11a4 4 0 0 1 4-4z"/><circle fill="currentColor" cx="15" cy="20" r="3"/><circle fill="currentColor" cx="24" cy="20" r="3"/><circle fill="currentColor" cx="33" cy="20" r="3"/></svg></span><b>ことば 3つ</b></div>
+      <div class="arw">&gt;</div>
+      <div class="step s4"><span class="si"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M24 42C14 34 5 27 5 17c0-6 4-10 10-10 4 0 7 2 9 5 2-3 5-5 9-5 6 0 10 4 10 10 0 10-9 17-19 25z"/></svg></span><b>ぎゅっ</b></div>
+    </div>
   </div>
 </div>
 
 <!-- ===== ふうせん いき ===== -->
 <div id="scr-breath" class="screen breath" style="display:none">
-  <div class="bubble">ドキドキ しても だいじょうぶ。ドキドキは からだが「がんばるぞ」の じゅんびを して いる しるし。<br>ふうせん いきを 3かい しよう。</div>
-  <div class="ball-wrap"><div id="ball" class="ball"></div><div id="ball-say" class="ball-say"></div></div>
-  <div class="breath-foot"><button id="breath-back" class="sub small">やめる</button><button id="breath-skip" class="sub small">とばす</button><button id="breath-next" style="display:none">クイズへ</button></div>
+  <div class="qbar">
+    <button id="breath-back" class="sub small" data-ic="back">やめる</button>
+    <span id="breath-dots"></span><span class="qt">ふうせん いき</span>
+    <button id="breath-skip" class="sub small" data-ic="next">とばす</button>
+  </div>
+  <div class="br-l"><div class="ball-wrap"><div id="ball" class="ball"></div><div id="ball-say" class="ball-say"></div></div></div>
+  <div class="br-r">
+    <div class="say big">ドキドキ しても だいじょうぶ。<br>ドキドキは からだが「がんばるぞ」の じゅんびを して いる しるし。<br>ふうせん いきを 3かい しよう。</div>
+    <button id="breath-next" class="go big" data-ic="next" style="display:none">クイズへ</button>
+  </div>
 </div>
 
 <!-- ===== クイズ ===== -->
 <div id="scr-play" class="screen" style="display:none">
-  <div class="bar" id="play-bar">
-    <button id="play-back" class="sub small">やめる</button>
-    <span id="play-title"></span>
-    <span id="play-stars" class="stars"></span>
+  <div class="qbar" id="play-bar">
+    <button id="play-back" class="sub small" data-ic="back">やめる</button>
+    <span id="play-dots"></span><span id="play-title"></span>
     <span id="play-kotoba" class="kotoba-got"></span>
   </div>
   <div class="col-l">
@@ -239,16 +285,16 @@
     <div id="choices"></div>
     <div id="reveal" class="reveal" style="display:none">
       <div id="rv-l" class="rv-l">
-        <div id="rv-pic" class="pic"><img id="rv-img" alt=""><div id="rv-ring" class="ring"></div></div>
+        <div id="rv-pic" class="pic ku-tap"><img id="rv-img" alt=""><div id="rv-ring" class="ring"></div></div>
         <div id="rv-card" class="card2" style="display:none"></div>
       </div>
       <div class="rv-r">
         <div id="rv-msg" class="msg good"></div>
         <div id="rv-magic" class="kotoba" style="display:none"><span id="rv-magic-h" class="kh"></span><b id="rv-magic-w"></b><span id="rv-magic-say" class="ks"></span></div>
-        <div id="rv-yaku" class="yaku"></div>
+        <div class="yaku-box"><span class="yaku-h">やくそく</span> <span id="rv-yaku" class="yaku"></span></div>
         <div id="rv-tip" class="tip"></div>
         <div id="rv-zoom" class="rv-zoom">えを さわると もっと おおきく なるよ</div>
-        <button id="next-btn">つぎへ</button>
+        <button id="next-btn" data-ic="next"><span id="next-txt">つぎへ</span></button>
       </div>
     </div>
   </div>
@@ -256,29 +302,36 @@
 
 <!-- ===== 3つの ことば ===== -->
 <div id="scr-magic" class="screen" style="display:none">
-  <div class="col-l">
-    <div class="bubble">とちゅうで でて きた だいじな ことば 3つ。<br>「？」の ところを いって から さわってね。</div>
-    <p class="note">ぜんぶ ひらいたら つぎへ</p>
-    <button id="magic-back" class="sub small">やめる</button> <button id="magic-next" style="display:none">つぎへ</button>
+  <div class="qbar">
+    <button id="magic-back" class="sub small" data-ic="back">やめる</button>
+    <span id="magic-dots"></span><span class="qt">だいじな ことば 3つ</span>
   </div>
-  <div id="magic-list" class="col-r"></div>
+  <div class="mg-l">
+    <div class="toi-pic"><img id="magic-img" alt=""></div>
+    <div class="say up">「？」の ところを いって から さわってね</div>
+  </div>
+  <div class="mg-r">
+    <div id="magic-list"></div>
+    <div class="mg-foot"><button id="magic-next" class="go big" data-ic="next" style="display:none">つぎへ</button></div>
+  </div>
 </div>
 
 <!-- ===== さいご ===== -->
 <div id="scr-final" class="screen" style="display:none">
-  <div class="fin-l"><img id="fin-img" alt=""></div>
+  <div class="fin-l"><div class="fin-pic"><img id="fin-img" alt=""></div></div>
   <div class="fin-r">
     <h1 id="fin-title"></h1>
-    <div class="omamori" id="fin-stars"></div>
-    <div class="bubble" id="fin-msg"></div>
-    <p id="fin-hug" class="note"></p>
-    <button id="fin-home">おしまい</button>
+    <div id="fin-stars" class="stars"></div>
+    <div class="omamori">こころの おまもり</div>
+    <div class="say big" id="fin-msg"></div>
+    <p class="hug"><span class="hi"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M24 42C14 34 5 27 5 17c0-6 4-10 10-10 4 0 7 2 9 5 2-3 5-5 9-5 6 0 10 4 10 10 0 10-9 17-19 25z"/></svg></span><span id="fin-hug"></span></p>
+    <button id="fin-home" class="go big" data-ic="home">おしまい</button>
   </div>
 </div>
 
 <!-- ===== おとなのひと（漢字を使ってよい画面） ===== -->
 <div id="scr-grown" class="screen" style="display:none">
-  <div class="head"><h1>おとなのひと</h1><button id="grown-back" class="sub small right">もどる</button></div>
+  <div class="head"><button id="grown-back" class="sub small" data-ic="back">もどる</button><h1>おとなのひと</h1></div>
   <div class="grown"><div class="grown-l">
     <label>呼び方（最後の画面と「かえりみち」に入る）<select id="grown-yobi"></select></label>
     <label>なまえ（ひらがな・8もじまで・空でもよい）<input id="grown-name" type="text" maxlength="8"></label>
@@ -291,6 +344,7 @@
   </div><div class="grown-r">
     <h3>5分の使い方（大人の声かけ）</h3>
     <ul>
+      <li>はじめに「今日は特別の日。どんなことに注意したらいいかな？ トイくんと一緒に確かめよう」と声をかける（v5 で子どもの画面からは外した）</li>
       <li>問いは大人が読み、子どもに先に答えさせる（思い出す練習になる）。「どうしてそう思った？」と理由も聞く</li>
       <li>間違えても叱らない。「おしい、トイくんはこっちだったね」で次へ</li>
       <li>今日はこれ以上の注意を足さない。覚えるのは3つの言葉だけ（途中の場面で出たら、声に出して言わせる＝言うと覚えやすい）</li>
@@ -303,10 +357,14 @@
       <li>「〜したらダメ」は「〜しよう」の形に言い換えた（否定形より、するべき行動の方が幼児に伝わりやすい）</li>
       <li>「話しかけられても相手にしない」は、静かにする場面に限った。みんなで遊ぶ課題では仲良く話してよいと分けた</li>
       <li>答えの後の絵は、さわると画面いっぱいに大きくなる（吹き出しを一緒に読む）</li>
+      <li>上の玉＝いまの場面（ぬった玉＝すんだ場面）。右上の 1・2・3＝途中で出た大事な言葉</li>
     </ul>
   </div></div>
 </div>
 
+<script>
+<!--KIDUI_JS-->
+</script>
 <script>
 <!--APP_JS-->
 </script>

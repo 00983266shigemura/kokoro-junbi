@@ -21,12 +21,14 @@
     if (id === 'home') { checkUpdate(); reloadIfIdle(); }
     global.scrollTo(0, 0);
   }
+  /* 共通の 見た目（KIDUI・v5）＝玉・ほし・粒・紙ふぶき。無くても あそびは 止まらない */
+  function ku(name) { try { return global.KU && global.KU[name] ? global.KU : null; } catch (e) { return null; } }
   function setImg(node, key) { if (IMG[key]) { node.src = IMG[key]; node.style.display = 'block'; } else { node.removeAttribute('src'); node.style.display = 'none'; } }
 
   /* ================= はじめ ================= */
   function renderHome() {
     setImg(el('home-img'), 'toi');
-    setText(el('home-len'), S.shortMode ? 'みじかい（5もん・やく 3ぷん）' : '10もん（やく 5ふん）');
+    setText(el('home-len'), S.shortMode ? 'ばめん 5' : 'ばめん 10');
     setText(el('home-ver'), 'v' + KJ.APP_VERSION);
   }
 
@@ -38,7 +40,9 @@
     el('breath-skip').style.display = 'inline-block';
     ball.className = 'ball';
     setText(say, '');
+    if (ku('dots')) { global.KU.dots(el('breath-dots'), B.times, 0); }
     function cycle() {
+      if (ku('dots')) { global.KU.dots(el('breath-dots'), B.times, n); }   /* おわった いきは ぬる */
       if (n >= B.times) {
         ball.style.webkitTransitionDuration = '1s'; ball.style.transitionDuration = '1s';
         ball.className = 'ball';
@@ -71,9 +75,8 @@
   }
   function paintStars() {
     var h = '', i;
-    for (i = 0; i < G.scenes.length; i++) { h += (i < G.stars) ? '<span>★</span>' : '<span class="off">★</span>'; }
-    el('play-stars').innerHTML = h;
-    h = '';
+    /* すすみぐあい＝玉（v5・数字と ほしの 列の かわり）。こたえた ばめんは ぬる */
+    if (ku('dots')) { global.KU.dots(el('play-dots'), G.scenes.length, G.done ? G.idx + 1 : G.idx); }
     for (i = 0; i < KJ.MAGIC.length; i++) { h += '<span class="' + (G.got[i] ? 'on' : '') + '">' + (i + 1) + '</span>'; }
     el('play-kotoba').innerHTML = 'ことば ' + h;
   }
@@ -81,7 +84,7 @@
     var sc = G.scenes[G.idx], box = el('choices'), opts, i, b, qi = el('q-img');
     G.tries = 0; G.done = false;
     el('scr-play').className = 'screen';
-    setText(el('play-title'), (G.idx + 1) + '／' + G.scenes.length + '　' + sc.title);
+    setText(el('play-title'), sc.title);
     paintStars();
     setImg(qi, sc.stem);
     qi.className = (sc.stem === 'toi') ? 'tiny' : '';
@@ -107,7 +110,8 @@
     if (G.order[i].good) {
       G.done = true; G.stars++;
       card.className = 'choice right';
-      card.getElementsByTagName('span')[0].textContent = '○ トイくんと おなじ';
+      card.getElementsByTagName('span')[0].textContent = '✓ トイくんと おなじ';
+      if (ku('sparkle')) { global.KU.sparkle(card); }   /* こたえた あとの 小さな 粒（K27・10個） */
       m.className = 'msg good';
       setText(m, G.tries === 0 ? KJ.praise() : KJ.OSHII2);
       KJ.snd.play('ok');
@@ -117,7 +121,7 @@
     } else {
       G.tries++;
       card.className = 'choice wrong';
-      card.getElementsByTagName('span')[0].textContent = '？ もう いちど';
+      card.getElementsByTagName('span')[0].textContent = '！ もう いちど';
       m.className = 'msg warn';
       setText(m, KJ.OSHII);
       KJ.snd.play('oshii');
@@ -129,7 +133,8 @@
     if (!pic || pic.style.display === 'none') { return; }
     vw = global.innerWidth || 1024; vh = global.innerHeight || 640;
     wmax = zoom ? vw - 32 : (box.clientWidth || vw * 0.7);
-    hmax = zoom ? vh - 24 : vh - el('play-bar').offsetHeight - 40;
+    /* 56＝場面の 上下の すきま（14）＋こたえの カードの ふち・うちがわ（22）＋カードの かげ（5）＋帯の 下の あき（6）＋ゆとり */
+    hmax = zoom ? vh - 24 : vh - el('play-bar').offsetHeight - 56;
     pic.style.width = Math.floor(Math.min(wmax, hmax * 1000 / 728)) + 'px';
   }
   function toggleZoom() {
@@ -179,7 +184,7 @@
     el('rv-tip').style.display = sc.tip ? 'block' : 'none';
     el('rv-zoom').style.display = (sc.reveal === 'card') ? 'none' : 'block';
     if (showMagic(sc)) { later(function () { KJ.snd.play('magic'); }, 300); }
-    setText(el('next-btn'), G.idx + 1 < G.scenes.length ? 'つぎへ' : 'さいごの 3つへ');
+    setText(el('next-txt'), G.idx + 1 < G.scenes.length ? 'つぎへ' : 'さいごの 3つへ');
     rv.style.display = 'block';
     sizePic();
     later(function () { rv.className = 'reveal show'; }, 30);
@@ -199,8 +204,10 @@
   function startMagic() {
     var list = el('magic-list'), i, b;
     show('magic');
+    setImg(el('magic-img'), 'toi');
     list.innerHTML = '';
     G.opened = 0;
+    if (ku('dots')) { global.KU.dots(el('magic-dots'), KJ.MAGIC.length, 0); }
     el('scr-play').className = 'screen';
     for (i = 0; i < KJ.MAGIC.length; i++) {
       b = doc.createElement('button');
@@ -222,6 +229,8 @@
     b.getElementsByTagName('span')[1].textContent = m.sub;
     KJ.snd.play('magic');
     G.opened++;
+    if (ku('sparkle')) { global.KU.sparkle(b); }
+    if (ku('dots')) { global.KU.dots(el('magic-dots'), KJ.MAGIC.length, G.opened); }
     if (G.opened >= KJ.MAGIC.length) { el('magic-next').style.display = 'inline-block'; }
   }
 
@@ -232,10 +241,12 @@
     setImg(el('fin-img'), 'hug');
     setText(el('fin-title'), (S.name ? S.name + '、' : '') + 'じゅんび できたね！');
     for (i = 0; i < G.scenes.length; i++) { h += '★'; }
-    el('fin-stars').innerHTML = h + '<span>こころの おまもり</span>';
+    setText(el('fin-stars'), h);
+    if (ku('stars')) { global.KU.stars(el('fin-stars'), G.stars, G.stars, G.scenes.length); }   /* 字は 同じ ★。1つずつ 出す */
     setText(el('fin-msg'), y + 'から：「どんな ときも だいすき。' + y + 'は いつも こころの なかに いっしょに いるよ。」');
     setText(el('fin-hug'), 'ここで ぎゅっと しよう。');
     KJ.snd.play('finale');
+    if (ku('confetti')) { global.KU.confetti(); }   /* 大きな 達成（さいごまで できた）だけ 紙ふぶき（K27） */
     S.done = (S.done || 0) + 1;
     KJ.saveState(S);
   }
@@ -377,6 +388,7 @@
     doc.addEventListener('gesturestart', function (ev) { ev.preventDefault(); }, false);
     doc.addEventListener('touchend', function () { KJ.snd.unlock(); }, false);
     doc.addEventListener('click', function (ev) { KJ.snd.unlock(); if (ev.target && ev.target.tagName === 'BUTTON') { KJ.snd.play('tap'); } }, false);
+    if (ku('decorate')) { global.KU.decorate(); }   /* ボタンの 絵（data-ic）。字は 変えない */
     tidyUrl();
     watchCache();
     renderHome();
