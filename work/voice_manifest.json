@@ -1,72 +1,72 @@
 {
  "v_03f53199f7": {
-  "bytes": 28554,
-  "key": "913e45b6d65a80c520638ea3ab32b450",
-  "md5": "0d2c155045556ab468c598708fba5c68",
-  "sec": 7.81,
+  "bytes": 19308,
+  "key": "0059ab7465782df24af4a2f0c3512ead",
+  "md5": "a2efeae0eb34a32a5bdd9e17a7d9fbcf",
+  "sec": 4.87,
   "text": "せんせいが たいせつな おはなしを するよ。どこを みる？"
  },
  "v_23ab4816fe": {
-  "bytes": 23710,
-  "key": "e4127254d5955756d8d9086f0b76de33",
-  "md5": "c9c29d1ba1babd72874aff9438d77922",
-  "sec": 6.39,
+  "bytes": 16459,
+  "key": "4f34dc5bc27bb3932aaccf57e274ddd2",
+  "md5": "275edb273db7b138cbca11d429f19516",
+  "sec": 3.83,
   "text": "わからない もんだいが あったら、どう おもう？"
  },
  "v_70850d17a4": {
-  "bytes": 23504,
-  "key": "1dfb03d1e3cea4e3f09a05b5ec4532e0",
-  "md5": "8d401faf959c2992c8c9e274902e9b8c",
-  "sec": 6.1,
+  "bytes": 16904,
+  "key": "6bfdadbb84c2791018e87a39f7a8d915",
+  "md5": "8370dc6abd20889d6b5b2f1fe1f606b3",
+  "sec": 3.91,
   "text": "テストの はじまり。えんぴつは いつ もつ？"
  },
  "v_727d96a258": {
-  "bytes": 29734,
-  "key": "6188f0dc9df27323d1d4afb0b27e2d98",
-  "md5": "bc2c69a385ee5263347d9feb3bac9959",
-  "sec": 8.35,
+  "bytes": 16239,
+  "key": "4a4ec2ca6ed4ff12af7efad716a4f312",
+  "md5": "ee76988e7c74b5bec8177c18a32ac39a",
+  "sec": 3.77,
   "text": "えを かく じかん。はやく かけたら どう する？"
  },
  "v_98d81007cc": {
-  "bytes": 27093,
-  "key": "660874920d6250697ab1d78fdd89018c",
-  "md5": "dd004437ffec75fd368d8a686ca745ef",
-  "sec": 7.42,
+  "bytes": 17696,
+  "key": "f89cce55748bd4895e72cfc8c1ecd5b9",
+  "md5": "15a350102d4507fbb193fe2297291b93",
+  "sec": 4.25,
   "text": "「おんがくに あわせて おどって ください」。どう する？"
  },
  "v_9bbd115991": {
-  "bytes": 11777,
-  "key": "5198dd0d66c385d168679d55de9a8b32",
-  "md5": "d7a51c17f39ec4716572b91d63d1ec33",
-  "sec": 2.35,
+  "bytes": 10211,
+  "key": "1dfda84fad224c85e6da29001607ce9d",
+  "md5": "a27d53fd242d333e4f1cd36261e574bc",
+  "sec": 1.8,
   "text": "テストは いつまで？"
  },
  "v_c18ee684ff": {
-  "bytes": 27647,
-  "key": "39eb442062c60ff08b201ea03b58bf53",
-  "md5": "18c80bf1c12ef6922e22200a4154c5d3",
-  "sec": 7.79,
+  "bytes": 17367,
+  "key": "ecc6aa68b66d286a1684b1751508f288",
+  "md5": "67db5a11a3efffebfa1cd3ada3e98691",
+  "sec": 4.23,
   "text": "いろいろな おへやに いどう するよ。どう する？"
  },
  "v_de8467b1db": {
-  "bytes": 24575,
-  "key": "b772e11551eeca42612b50f6ad6d7dbf",
-  "md5": "02b2329114a1c8d63a046fca53a811d5",
-  "sec": 6.69,
+  "bytes": 16924,
+  "key": "a5dd61ab944fdf2abe89ad26d9419dba",
+  "md5": "13124f99f50e7c75ccf1701681f42a1c",
+  "sec": 4.14,
   "text": "せんせいが おてほんを みせるよ。どう する？"
  },
  "v_f6de5e8a13": {
-  "bytes": 35171,
-  "key": "7189c87ae069c2f661d60c8d9647da95",
-  "md5": "8dbaf2a28fd6c4f7125d9119884681cf",
-  "sec": 10.21,
+  "bytes": 21525,
+  "key": "6af941e0571e78dd4a0d4c2550b376a0",
+  "md5": "26cf013ae68680ec78763392c0613924",
+  "sec": 5.63,
   "text": "まって いる とき、おともだちが はなしかけて きたよ。どう する？"
  },
  "v_f8b6c9a173": {
-  "bytes": 18871,
-  "key": "c91517d9a651c5a4ae018f7fe65841f4",
-  "md5": "f949276b61d2a637b7012fac1b3b25bd",
-  "sec": 4.84,
+  "bytes": 13492,
+  "key": "81cb1e8b188d77ab626d3ff82321c49f",
+  "md5": "58b351e9045e5fb13a9c8c2ea03613ec",
+  "sec": 3.0,
   "text": "トイレが すんだら、どう する？"
  }
 }
