@@ -90,6 +90,7 @@
   .qbar #play-title{font-size:0.83rem; color:var(--ink); margin-top:13px;}
   .kotoba-got{float:right; font-size:0.75rem; color:var(--ink-soft); margin-top:12px;}
   .qbar > .kotoba-got{margin:6px 0 0 0;}
+  .qbar #say-btn{float:right; margin-left:12px;}
   .kotoba-got span{display:inline-block; width:36px; height:36px; line-height:30px; text-align:center; margin-left:6px; border:3px dashed var(--line-d); border-radius:50%; color:var(--ink-soft); background:var(--paper); font-size:0.75rem;}
   .kotoba-got span.on{border:3px solid var(--daidai-d); background:var(--daidai); color:var(--on-daidai);}
   #scr-play .qbox{margin:0; padding:12px;}
@@ -272,12 +273,13 @@
   <div class="qbar" id="play-bar">
     <button id="play-back" class="sub small" data-ic="back">やめる</button>
     <span id="play-dots"></span><span id="play-title"></span>
+    <button id="say-btn" class="small" data-ic="sound">もういちど きく</button>
     <span id="play-kotoba" class="kotoba-got"></span>
   </div>
   <div class="col-l">
     <div class="qbox">
       <img id="q-img" alt="">
-      <div id="q-text" class="qtext"></div>
+      <div id="q-text" class="qtext" style="display:none"></div>
     </div>
     <div id="msg" class="msg"></div>
   </div>
@@ -337,6 +339,7 @@
     <label>なまえ（ひらがな・8もじまで・空でもよい）<input id="grown-name" type="text" maxlength="8"></label>
     <label>長さ <select id="grown-len"><option value="full">10問（約5分）</option><option value="short">5問（約3分）</option></select></label>
     <label>音 <select id="grown-snd"><option value="on">あり</option><option value="off">なし</option></select></label>
+    <label>もんだいの こえ <select id="grown-voice"><option value="on">アプリの こえ（きいて まる と おなじ）</option><option value="off">おとなが よむ（画面の 下に 文が でる）</option></select></label>
     <p><button id="grown-snd-test" class="small">音のためし</button> <span id="grown-snd-res" class="note"></span></p>
     <p class="note">音が出ないときは、iPad の音量ボタンを上げ、横の消音スイッチとコントロールセンターの消音（ベルの印）を切ってください。</p>
     <p><button id="grown-save" class="small">保存してもどる</button></p>
@@ -345,7 +348,7 @@
     <h3>5分の使い方（大人の声かけ）</h3>
     <ul>
       <li>はじめに「今日は特別の日。どんなことに注意したらいいかな？ トイくんと一緒に確かめよう」と声をかける（v5 で子どもの画面からは外した）</li>
-      <li>問いは大人が読み、子どもに先に答えさせる（思い出す練習になる）。「どうしてそう思った？」と理由も聞く</li>
+      <li>問いはアプリの声が読む（画面には出さない。「おとなが よむ」にすると下に文が出る）。子どもに先に答えさせる（思い出す練習になる）。「どうしてそう思った？」と理由も聞く</li>
       <li>間違えても叱らない。「おしい、トイくんはこっちだったね」で次へ</li>
       <li>今日はこれ以上の注意を足さない。覚えるのは3つの言葉だけ（途中の場面で出たら、声に出して言わせる＝言うと覚えやすい）</li>
       <li>大人が落ち着いた顔と声でいる。子どもは大人の表情を手がかりに安心する</li>
@@ -364,6 +367,12 @@
 
 <script>
 <!--KIDUI_JS-->
+</script>
+<script>
+<!--KVOICE_JS-->
+</script>
+<script>
+<!--VOICE_MAP_JS-->
 </script>
 <script>
 <!--APP_JS-->

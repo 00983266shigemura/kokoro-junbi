@@ -18,6 +18,7 @@
     clearTimers();
     for (i = 0; i < ids.length; i++) { el(ids[i]).style.display = (ids[i] === 'scr-' + id) ? 'block' : 'none'; }
     screen = id;
+    if (id !== 'play') { try { KJ.snd.hush(); if (global.KV && global.KV.hideBand) { global.KV.hideBand(); } } catch (eh) { /* なくても */ } }   /* クイズを 出たら こえと おとなの 帯を 止める */
     if (id === 'home') { checkUpdate(); reloadIfIdle(); }
     global.scrollTo(0, 0);
   }
@@ -88,7 +89,7 @@
     paintStars();
     setImg(qi, sc.stem);
     qi.className = (sc.stem === 'toi') ? 'tiny' : '';
-    setText(el('q-text'), KJ.fill(sc.q, yobi()));
+    setText(el('q-text'), KJ.fill(sc.q, yobi()));   /* といかけは 画面に 出さない（display:none）＝こえで 読む（v6） */
     setText(el('msg'), ''); el('msg').className = 'msg';
     opts = KJ.options(sc);
     G.order = opts;
@@ -103,6 +104,13 @@
     }
     box.style.display = 'block';
     el('reveal').style.display = 'none'; el('reveal').className = 'reveal';
+    sayQ();
+  }
+  /* といかけを きいて まる の こえで 読む（しげ指示 12/19）。こえが 出せない ときは KV が おとなの 帯を 出す */
+  function sayQ() {
+    var sc = G && G.scenes[G.idx];
+    if (!sc) { return; }
+    KJ.snd.say(KJ.fill(sc.q, yobi()));
   }
   function onChoice(i) {
     var cards = el('choices').getElementsByTagName('button'), card = cards[i], m = el('msg');
@@ -260,6 +268,7 @@
     el('grown-name').value = S.name || '';
     el('grown-len').value = S.shortMode ? 'short' : 'full';
     el('grown-snd').value = (S.sound === false) ? 'off' : 'on';
+    el('grown-voice').value = (S.voice === false) ? 'off' : 'on';
     setText(el('grown-ver'), 'v' + KJ.APP_VERSION + '・さいごまで いった かいすう ' + (S.done || 0));
   }
   var holdTimer = null;
@@ -342,6 +351,7 @@
     on('breath-back', function () { renderHome(); show('home'); });
     on('magic-back', function () { renderHome(); show('home'); });
     on('next-btn', onNext);
+    on('say-btn', sayQ);
     on('rv-pic', toggleZoom);
     on('rv-zoom', toggleZoom);
     on('grown-snd-test', function () {
@@ -374,12 +384,12 @@
       S.yobikata = (y >= 0 && y < KJ.YOBIKATA.length) ? y : 0;
       S.name = String(el('grown-name').value || '').slice(0, 8);
       S.shortMode = el('grown-len').value === 'short';
-      S.sound = el('grown-snd').value !== 'off';
-      KJ.snd.on = S.sound;
+      S.sound = el('grown-snd').value !== 'off'; S.voice = el('grown-voice').value !== 'off';
+      KJ.snd.on = S.sound; KJ.snd.voice = S.voice;
       if (!S.sound && KJ.snd.keep) { try { KJ.snd.keep.pause(); } catch (e) { /* つぎに */ } }
       KJ.saveState(S); renderHome(); show('home');
     });
-    KJ.snd.on = (S.sound !== false);
+    KJ.snd.on = (S.sound !== false); KJ.snd.voice = (S.voice !== false);
     doc.addEventListener('touchstart', pressOn, false);
     doc.addEventListener('touchend', pressOff, false);
     doc.addEventListener('touchcancel', pressOff, false);
@@ -396,7 +406,7 @@
   }
   /* 試験用＝画面を 直接 うごかす 入口 */
   KJ.ui = { startQuiz: startQuiz, showReveal: function () { clearTimers(); showReveal(); }, toggleZoom: toggleZoom, startBreath: startBreath, onChoice: onChoice, onNext: onNext, openMagic: openMagic, startFinal: startFinal,
-    startMagic: startMagic, home: function () { renderHome(); show('home'); },
+    startMagic: startMagic, renderScene: renderScene, home: function () { renderHome(); show('home'); },
     round: function () { return G; }, state: function () { return S; }, flush: function () { var t = timers.slice(0); return t.length; } };
 
   if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', init, false); } else { init(); }

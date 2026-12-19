@@ -1,12 +1,23 @@
 CACHE MANIFEST
-# こころの じゅんび v5
-# index.html md5 31284674d963cf401fb804d1310a7efe
+# こころの じゅんび v6
+# index.html md5 1ea84db49c5c0b8de996b9edd20e7449
 # icon.png md5 37ac5d51979f1b8793335ac729988714
+# voice 10 files md5 1bd1f87539693a1052e702ad5b3a4513
 
 CACHE:
 ./
 index.html
 icon.png
+a/v_03f53199f7.m4a
+a/v_23ab4816fe.m4a
+a/v_70850d17a4.m4a
+a/v_727d96a258.m4a
+a/v_98d81007cc.m4a
+a/v_9bbd115991.m4a
+a/v_c18ee684ff.m4a
+a/v_de8467b1db.m4a
+a/v_f6de5e8a13.m4a
+a/v_f8b6c9a173.m4a
 
 NETWORK:
 *

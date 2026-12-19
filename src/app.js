@@ -9,7 +9,7 @@
   var KJ = global.KJ || {};
   global.KJ = KJ;
 
-  KJ.APP_VERSION = 5;
+  KJ.APP_VERSION = 6;
   KJ.SCHEMA = 1;
   KJ.STORE_KEY = 'kokoro_junbi_v1';
 
@@ -233,6 +233,20 @@
       return true;
     } catch (e) { return false; }
   };
+  /* よみあげ＝きいて まる の こえ（KVOICE・録音・v6・しげ指示 12/19）。snd.voice=false＝おとなが よむ（画面の 下に 文の 帯）。
+     KV が 無い ときは 何も しない */
+  snd.say = function () { return false; };
+  snd.hush = function () {};
+  if (global.KV && global.KV.attach) { global.KV.attach(snd); }
+
+  /* ================= こえの 一覧（v6）＝読む 文の 全部（ばめんの といかけ 10）。tools/voice_list.html → make_voice.py が 録音する =================
+     といかけは 画面に 出さず こえで 読む。よびかた（{y}）は といかけには 入らない＝入ったら 自己点検が FAIL に する */
+  function voiceTexts() {
+    var out = [], seen = {}, i, t;
+    for (i = 0; i < SCENES.length; i++) { t = SCENES[i].q; if (t && !seen[t]) { seen[t] = true; out.push(t); } }
+    return out;
+  }
+  KJ.voiceTexts = voiceTexts;
 
   /* ================= きろく（たんまつの 中だけ） ================= */
   function freshState() { return { schema: KJ.SCHEMA, yobikata: 0, name: '', shortMode: false, sound: true, done: 0 }; }
@@ -338,6 +352,7 @@
     kblock('K4', function () { selfTestK4(ok, info); });
     kblock('K26', function () { selfTestK26(doc, ok, info); });
     kblock('K30', function () { selfTestK30(doc, ok, info); });
+    kblock('K34', function () { selfTestK34(doc, ok, info); });
     lines.unshift('PASS=' + pass + ' FAIL=' + fail);
     return lines.concat(info, ['KEYS=' + keys.join(',')]);
   };
@@ -403,6 +418,30 @@
     KJ.ui.home();
     info.push('K26 おした てごたえ たいしょう=' + kids.length + 'こ（' + kids.join(',') + '）');
     info.push('K26 のぞいた=' + adults.length + 'こ（おとなの ボタン: ' + adults.join(',') + '）');
+  }
+
+  /* K34＝こえ（v6）。といかけは 画面に 出さず、きいて まる の こえ（KV）で 読む。こえの 一覧に 全部 ある・表に 無い 文は 0 */
+  function selfTestK34(doc, ok, info) {
+    var KV = global.KV, vt = voiceTexts(), set = {}, miss = [], i, y, t, n = 0, qt, okAll = true;
+    for (i = 0; i < vt.length; i++) { set[vt[i]] = true; }
+    for (i = 0; i < SCENES.length; i++) {
+      for (y = 0; y < KJ.YOBIKATA.length; y++) { t = KJ.fill(SCENES[i].q, KJ.YOBIKATA[y]); n++; if (!set[t] && miss.length < 5) { miss.push(t); } }
+    }
+    ok(miss.length === 0 && vt.length === SCENES.length, 'K34 こえ といかけが 全部 一覧に ある（' + n + '・一覧 ' + vt.length + '・なし ' + miss.join(' / ') + '）');
+    if (!doc || !KJ.ui || !KV) { ok(false, 'K34 こえの しくみか 画面が ない'); return; }
+    KV.miss = [];
+    KJ.ui.startQuiz();
+    for (i = 0; i < KJ.ui.round().scenes.length; i++) {
+      KJ.ui.round().idx = i; KJ.ui.renderScene();
+      qt = doc.getElementById('q-text').textContent;
+      if (!(qt !== '' && KV.last.length === 1 && KV.last[0] === qt && doc.getElementById('q-text').offsetHeight === 0)) { okAll = false; ok(false, 'K34 こえ といかけを みせずに こえで よむ ' + i + '（' + KV.last.join(' / ') + '）'); }
+    }
+    ok(okAll, 'K34 こえ どの ばめんも といかけを こえで よむ');
+    ok(KV.miss.length === 0, 'K34 こえ ひょうに ない ぶん 0（' + KV.miss.slice(0, 3).join(' / ') + '）');
+    ok(!!doc.getElementById('say-btn') && !!doc.getElementById('grown-voice'), 'K34 こえ もういちど きく と おとなの せってい');
+    KV.hush(); KV.hideBand();
+    KJ.ui.home();
+    info.push('K34 こえ よんだ かいすう ' + KV.calls + '・ばめん ' + KJ.ui.round().scenes.length + '・ひょうの ぶん ' + Object.keys(KV.MAP).length);
   }
 
   /* K30＝window.onerror を じかに よぶと 下の おびが 出て、1ぎょうめ（かな）と 2ぎょうめ（なまの エラー）が はいる。さわると きえる */
