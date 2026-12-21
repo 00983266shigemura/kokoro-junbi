@@ -270,6 +270,7 @@
     el('grown-snd').value = (S.sound === false) ? 'off' : 'on';
     el('grown-voice').value = (S.voice === false) ? 'off' : 'on';
     setText(el('grown-ver'), 'v' + KJ.APP_VERSION + '・さいごまで いった かいすう ' + (S.done || 0));
+    setText(el('grown-off'), offText());
   }
   var holdTimer = null;
   function holdStart() { holdTimer = global.setTimeout(function () { holdTimer = null; renderGrown(); show('grown'); }, 1200); }
@@ -301,6 +302,30 @@
   }
   var cacheReady = false;
   function reloadIfIdle() { if (!cacheReady || screen !== 'home') { return; } cacheReady = false; global.location.reload(); }
+  /* 通信なしの じゅんび（K16・12/21 しげ「オフラインでひらけるための読み込みの数値」）＝端末へ しまえたかを 数つきで おとなのひと に出す。
+     パソコンでは確かめられない（今のブラウザに しくみが無い）ので、実機で見る入口。わけを はなそう と 同じ 形に 数を 足した */
+  var OFF_NAME = ['まだ しまっていない', 'しまいおわり＝つうしん なしで ひらける', 'あたらしい はんが あるか たしかめている', 'しまっている とちゅう', 'あたらしい はんを しまいおわり＝はじめの がめんで いれかわる', 'いちらんが みつからない'];
+  var off = { err: false, loaded: 0, total: 0, done: false };
+  function offText() {
+    var ac = global.applicationCache, st = -1, n = '';
+    if (!ac) { return 'つうしん なしの じゅんび：この たんまつに しまう しくみが ない'; }
+    try { st = ac.status; } catch (e) { st = -1; }
+    if (off.total) { n = '（' + Math.min(off.loaded, off.total) + '／' + off.total + ' ファイル・' + Math.floor(Math.min(off.loaded, off.total) * 100 / off.total) + '％）'; }
+    return 'つうしん なしの じゅんび：' + (OFF_NAME[st] || 'わからない') + ((st === 3 || off.done) ? n : '') + (off.err ? '・しまえなかった（つうしんか ようりょう）。つうしんの ある ところで ひらきなおす' : '');
+  }
+  function showOff() { if (screen === 'grown') { setText(el('grown-off'), offText()); } }
+  KJ.offText = offText;
+  function watchOff() {
+    var ac = global.applicationCache;
+    if (!ac || !ac.addEventListener) { return; }
+    ac.addEventListener('checking', function () { showOff(); }, false);
+    ac.addEventListener('downloading', function () { off.err = false; off.done = false; off.loaded = 0; showOff(); }, false);
+    ac.addEventListener('progress', function (ev) { off.err = false; off.loaded = ev && ev.loaded ? ev.loaded : off.loaded + 1; off.total = ev && ev.total ? ev.total : off.total; showOff(); }, false);
+    ac.addEventListener('error', function () { off.err = true; showOff(); }, false);
+    ac.addEventListener('cached', function () { off.err = false; off.done = true; off.loaded = off.total; showOff(); }, false);
+    ac.addEventListener('updateready', function () { off.err = false; off.done = true; off.loaded = off.total; showOff(); }, false);
+    ac.addEventListener('noupdate', function () { off.err = false; showOff(); }, false);
+  }
   function watchCache() {
     var ac = global.applicationCache;
     if (!ac || !ac.addEventListener) { return; }
@@ -399,6 +424,7 @@
     if (ku('decorate')) { global.KU.decorate(); }   /* ボタンの 絵（data-ic）。字は 変えない */
     tidyUrl();
     watchCache();
+    watchOff();
     renderHome();
     show('home');
   }
