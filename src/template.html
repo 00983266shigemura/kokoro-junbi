@@ -100,6 +100,7 @@
   #choices .choice .mark{display:block; text-align:left; font-size:0.75rem; min-height:1.3em; line-height:1.3;}
   #choices.three .choice{min-height:108px; padding:10px 20px 12px; margin-bottom:14px;}
   #scr-play .col-l .msg{margin:10px 0 0;}
+  #miss-next{margin-top:12px;}
 
   /* ---- こたえの 画面（主役）＝もんだいを けして、絵を できるだけ おおきく（はばは ui.js の sizePic が きめる）---- */
   .revealing .col-l,.revealing #choices{display:none;}
@@ -283,6 +284,7 @@
       <div id="q-text" class="qtext" style="display:none"></div>
     </div>
     <div id="msg" class="msg"></div>
+    <button id="miss-next" data-ic="next" style="display:none">つぎへ</button>
   </div>
   <div class="col-r">
     <div id="choices"></div>
@@ -351,7 +353,7 @@
     <ul>
       <li>はじめに「今日は特別の日。どんなことに注意したらいいかな？ トイくんと一緒に確かめよう」と声をかける（v5 で子どもの画面からは外した）</li>
       <li>問いはアプリの声が読む（画面には出さない。「おとなが よむ」にすると下に文が出る）。子どもに先に答えさせる（思い出す練習になる）。「どうしてそう思った？」と理由も聞く</li>
-      <li>間違えても叱らない。「おしい、トイくんはこっちだったね」で次へ</li>
+      <li>間違えても叱らない。答えは言わずに「おしい、あとでもう1回やろう」で次へ（2つあとにもう一度出る）</li>
       <li>今日はこれ以上の注意を足さない。覚えるのは3つの言葉だけ（途中の場面で出たら、声に出して言わせる＝言うと覚えやすい）</li>
       <li>大人が落ち着いた顔と声でいる。子どもは大人の表情を手がかりに安心する</li>
       <li>最後は抱きしめて「どんな時も大好き」。結果の話（合格・点数）はしない</li>

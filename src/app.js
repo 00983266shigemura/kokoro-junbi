@@ -9,7 +9,7 @@
   var KJ = global.KJ || {};
   global.KJ = KJ;
 
-  KJ.APP_VERSION = 9;
+  KJ.APP_VERSION = 10;
   KJ.SCHEMA = 1;
   KJ.STORE_KEY = 'kokoro_junbi_v1';
 
@@ -105,8 +105,9 @@
   var PRAISE = ['よく かんがえたね', 'トイくんと おなじだね', 'じぶんで えらべたね', 'ちゃんと おぼえて いたね', 'その とおり！'];
   KJ.PRAISE = PRAISE;
   KJ.BAN_WORDS = ['てんさい', 'あたまが いい', 'いちばん えらい', 'ごうかく', 'ぜったい'];
-  KJ.OSHII = 'おしい！ もう いちど かんがえて みよう';
-  KJ.OSHII2 = 'トイくんは こっちを えらんだよ';
+  KJ.HINT = 'といかけを よく きいて、トイくんなら どうするか かんがえてね';   /* もう いちど の とき */
+  KJ.NAOSETA = 'なおせたね';
+  KJ.OSHII2 = 'トイくんは こっちを えらんだよ';   /* もう いちど でも まちがえた とき */
 
   /* やくそく の 否定形さがし＝「ない」を 既定で こばみ、ゆるす 言いかたは 下の 一覧だけ（列挙で 否定語を さがす と もれる） */
   KJ.NEG_OK = ['きに しない', 'わからない'];
@@ -351,6 +352,7 @@
     ok(s.sound === true && s.yobikata === 0 && s.shortMode === false, 'はじめの きろく');
     kblock('K4', function () { selfTestK4(ok, info); });
     kblock('K26', function () { selfTestK26(doc, ok, info); });
+    kblock('K21', function () { selfTestK21(doc, ok, info); });
     kblock('K30', function () { selfTestK30(doc, ok, info); });
     kblock('K34', function () { selfTestK34(doc, ok, info); });
     lines.unshift('PASS=' + pass + ' FAIL=' + fail);
@@ -418,6 +420,47 @@
     KJ.ui.home();
     info.push('K26 おした てごたえ たいしょう=' + kids.length + 'こ（' + kids.join(',') + '）');
     info.push('K26 のぞいた=' + adults.length + 'こ（おとなの ボタン: ' + adults.join(',') + '）');
+  }
+
+  /* K21（K23 も）＝まちがえたとき。その場で えらびなおせない→あとで もう いちど（ヒントつき・こたえの 場所が かわる）→それでも なら トイくんの こたえ */
+  function selfTestK21(doc, ok, info) {
+    var AG = global.AGAIN, u = KJ.ui, G, n, m, k, at, keepS, moved = 0, tried = 0, guard, near, last, sc, a0, r;
+    function el(id) { return doc.getElementById(id); }
+    function cards() { return el('choices').getElementsByTagName('button'); }
+    function good() { var i; for (i = 0; i < G.order.length; i++) { if (G.order[i].good) { return i; } } return -1; }
+    function bad() { return good() === 0 ? 1 : 0; }
+    function rights() { var i, c = 0, a = cards(); for (i = 0; i < a.length; i++) { if (a[i].className.indexOf('right') >= 0) { c++; } } return c; }
+    if (!u || !AG) { ok(false, 'K21 画面か 共通部品が ない'); return; }
+    keepS = u.state().shortMode; AG.gate = false; AG.until = 0;
+    for (m = 0; m < 2; m++) {
+      u.state().shortMode = m === 1; n = KJ.pickScenes(m === 1).length;
+      for (k = 0; k < n; k++) {
+        u.startQuiz(); G = u.round();
+        while (G.idx < k) { u.onChoice(good()); u.onNext(); }
+        a0 = good(); r = G.stars; u.onChoice(bad());
+        ok(G.done && G.stars === r && rights() === 0 && el('miss-next').style.display !== 'none' && el('reveal').style.display === 'none' && el('msg').textContent === 'おしい！ ' + AG.MSG, 'K21 1かいめ＝こたえを みせずに つぎへ ' + G.scenes[k].id);
+        u.onChoice(good()); ok(G.stars === r && rights() === 0, 'K21 そのばで えらびなおせない ' + G.scenes[k].id);
+        at = -1; for (guard = 0; guard < G.scenes.length; guard++) { if (G.scenes[guard].retry) { at = guard; } }
+        ok(at - k >= 2 && G.scenes[at].id === G.scenes[k].id, 'K23 おなじ ばめんが ' + (at - k) + 'つ あと ' + G.scenes[k].id);
+        ok(k < n - 1 ? G.scenes.length === n + 1 : (G.scenes.length === n + 2 && G.scenes[n].extra && G.scenes[n].id !== G.scenes[k].id), 'K23 さいごの ばめんの ときは おさらいを はさむ ' + G.scenes.length);
+        while (G.idx < at) { u.onNext(); if (G.idx < at) { u.onChoice(good()); } }
+        tried++; if (good() !== a0) { moved++; }
+        ok(el('msg').textContent === AG.HEAD + KJ.HINT && el('miss-next').style.display === 'none', 'K21 もう いちど＝ヒントが はじめから');
+        if (k % 2) { u.onChoice(good()); ok(G.done && el('msg').textContent === KJ.NAOSETA && G.stars - G.firstOk === 1, 'K21 なおせた＝☆'); }
+        else { u.onChoice(bad()); ok(G.done && rights() === 1 && el('msg').textContent === KJ.OSHII2 && G.stars === G.firstOk, 'K21 もう いちども まちがい＝トイくんの こたえを みせる'); }
+        ok(G.scenes.length === n + (k < n - 1 ? 1 : 2), 'K23 もう ふえない');
+      }
+      /* ぜんぶ まちがえても おわる・だいじな ことば 3つは そろう */
+      u.startQuiz(); G = u.round(); guard = 0; near = 0; last = '';
+      while (el('scr-magic').style.display === 'none' && guard < 40) { sc = G.scenes[G.idx]; if (sc.id === last) { near++; } last = sc.id; u.onChoice(bad()); if (G.scenes[G.idx].retry) { u.showReveal(); } u.onNext(); guard++; }
+      ok(guard >= n * 2 && guard <= n * 2 + 1 && near === 0 && G.fin === n && G.stars === 0 && G.got[0] && G.got[1] && G.got[2], 'K23 ぜんぶ まちがえても おわる（' + guard + 'ばめん・すぐ つづけて ' + near + '）');
+    }
+    ok(moved === tried, 'K23 こたえの ばしょが まえと かわる ' + moved + '／' + tried);
+    AG.gate = true; AG.hold(el('choices'), 2000, true); ok(AG.held() && el('choices').style.opacity === '0.45', 'K21 ヒントを みる あいだは おせない');
+    AG.gate = false; AG.hold(el('choices'), 0, false); ok(!AG.held() && el('choices').style.opacity === '', 'K21 あとは おせる');
+    AG.gate = true; u.state().shortMode = keepS; u.home();
+    info.push('K21 そのばで えらびなおせない・もう いちど は ヒントつき・2かいめで トイくんの こたえ（' + tried + 'かい）');
+    info.push('K23 まちがえた ばめんは あとで もう いちど（こたえの ばしょが かわる ' + moved + '／' + tried + '）');
   }
 
   /* K34＝こえ（v6）。といかけは 画面に 出さず、きいて まる の こえ（KV）で 読む。こえの 一覧に 全部 ある・表に 無い 文は 0 */

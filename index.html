@@ -322,6 +322,7 @@ button.zcard.press{-webkit-box-shadow:0 1px 0 var(--ki-d); box-shadow:0 1px 0 va
   #choices .choice .mark{display:block; text-align:left; font-size:0.75rem; min-height:1.3em; line-height:1.3;}
   #choices.three .choice{min-height:108px; padding:10px 20px 12px; margin-bottom:14px;}
   #scr-play .col-l .msg{margin:10px 0 0;}
+  #miss-next{margin-top:12px;}
 
   /* ---- こたえの 画面（主役）＝もんだいを けして、絵を できるだけ おおきく（はばは ui.js の sizePic が きめる）---- */
   .revealing .col-l,.revealing #choices{display:none;}
@@ -524,6 +525,7 @@ window.KJ_IMG = {
       <div id="q-text" class="qtext" style="display:none"></div>
     </div>
     <div id="msg" class="msg"></div>
+    <button id="miss-next" data-ic="next" style="display:none">つぎへ</button>
   </div>
   <div class="col-r">
     <div id="choices"></div>
@@ -592,7 +594,7 @@ window.KJ_IMG = {
     <ul>
       <li>はじめに「今日は特別の日。どんなことに注意したらいいかな？ トイくんと一緒に確かめよう」と声をかける（v5 で子どもの画面からは外した）</li>
       <li>問いはアプリの声が読む（画面には出さない。「おとなが よむ」にすると下に文が出る）。子どもに先に答えさせる（思い出す練習になる）。「どうしてそう思った？」と理由も聞く</li>
-      <li>間違えても叱らない。「おしい、トイくんはこっちだったね」で次へ</li>
+      <li>間違えても叱らない。答えは言わずに「おしい、あとでもう1回やろう」で次へ（2つあとにもう一度出る）</li>
       <li>今日はこれ以上の注意を足さない。覚えるのは3つの言葉だけ（途中の場面で出たら、声に出して言わせる＝言うと覚えやすい）</li>
       <li>大人が落ち着いた顔と声でいる。子どもは大人の表情を手がかりに安心する</li>
       <li>最後は抱きしめて「どんな時も大好き」。結果の話（合格・点数）はしない</li>
@@ -834,6 +836,59 @@ window.KJ_IMG = {
     }
   } catch (e) { hide(); }
 })(window);
+/* ===== AGAIN 1＝息子向けアプリ 共通の「まちがえたとき」の 部品（正本＝vault 30_generated/governance/cc_harness/kid_app/ui_kit/again.js）=====
+   しげ指示 12/26「すぐにもう一回選ばせるのではなく、一度間違ったという状態にして、次の問題に進み、もう一度チャレンジさせる」。
+   1回目の まちがい（じかんぎれも）＝その場では えらびなおせない。答えは まだ 見せず「つぎへ」。
+   → 同じ 問題を 2問 あとに もう いちど（少なくとも 1問 はさむ）。こたえの 場所を かえ、ヒントを はじめから 出す（retry）。
+   → そこでも まちがえたら 答えと わけを 見せて おしまい（1問に つき 1回だけ＝かならず おわる）。
+   さいごの 問題で まちがえた ときは、あいだに べつの 問題を 1つ はさむ（extra＝点と レベルに 数えない・まちがえたら すぐ 答え）。
+   古い Safari（iOS 10.3.3）で 動く 書き方だけ（var と function）。 */
+(function (global) {
+  'use strict';
+  var AG = { gate: true, until: 0 }, tOpen = null, tNext = null;
+  /* 1回目の まちがいの ことば（6本 共通）。つぎの 問題での やり方を 1つだけ 言う */
+  AG.MSG = 'あとで もう いちど チャレンジしよう。つぎは ぜんぶ みてから えらんでね';
+  AG.HEAD = 'もう いちど チャレンジ！ ';
+  function now() { return new Date().getTime(); }
+  /* 出た すぐの 連打（つぎへ の 2度おし）を 受けない。dim＝もう いちど の 問題は うすくして、ヒントを 見る 間を おく */
+  AG.hold = function (box, ms, dim) {
+    if (tOpen) { global.clearTimeout(tOpen); tOpen = null; }
+    box.style.opacity = '';
+    AG.until = AG.gate ? now() + ms : 0;
+    if (dim && AG.gate) { box.style.opacity = '0.45'; tOpen = global.setTimeout(function () { tOpen = null; box.style.opacity = ''; }, ms); }
+  };
+  AG.held = function () { return now() < AG.until; };
+  /* まちがえた あとの「つぎへ」は 少し おいて 出す＝よく 見ずに 進むほうが 早い、に しない。ok()＝まだ その 問題の 画面か */
+  AG.later = function (show, ms, ok) {
+    AG.stop();
+    if (!AG.gate) { show(); return; }
+    tNext = global.setTimeout(function () { tNext = null; if (ok()) { show(); } }, ms);
+  };
+  AG.stop = function () { if (tNext) { global.clearTimeout(tNext); tNext = null; } };
+  AG.clone = function (q) { var o = {}, k; for (k in q) { if (Object.prototype.hasOwnProperty.call(q, k)) { o[k] = q[k]; } } return o; };
+  /* list[idx] を もう いちど 出す 予定を 入れる。
+     mid(q)＝その まえに 割りこめない 問題（おはなしの つづき）・filler()＝さいごの ときに はさむ 問題（なければ null）・make(q)＝もう いちど の 形に する（なければ そのまま 写す） */
+  AG.put = function (list, idx, mid, filler, make) {
+    var at, f, rq = AG.clone(list[idx]);
+    if (make) { rq = make(rq) || rq; }
+    rq.retry = true;
+    if (idx === list.length - 1) { f = filler ? filler() : null; if (f) { f.extra = true; list.push(f); } }
+    at = Math.min(list.length, idx + 3);
+    while (at < list.length && mid && mid(list[at])) { at++; }
+    list.splice(at, 0, rq);
+    return at;
+  };
+  /* 見せる じゅんばん（中の 番号は かえない）＝こたえの 場所を かならず 前と かえる。ans＝こたえの 番号（1つ） */
+  AG.order = function (n, ans, shuffle) {
+    var a = [], i, t, o;
+    for (i = 0; i < n; i++) { a.push(i); }
+    for (t = 0; t < 40; t++) { o = shuffle(a.slice(0)); if (n < 2 || o[ans] !== ans) { return o; } }
+    o = a.slice(1); o.push(a[0]); return o;
+  };
+  /* 画面の えらぶ物を 中の 番号（data-i）の じゅんに ならべた 配列 */
+  AG.nodes = function (list) { var o = [], i; for (i = 0; i < list.length; i++) { o[parseInt(list[i].getAttribute('data-i'), 10)] = list[i]; } return o; };
+  global.AGAIN = AG;
+})(window);
 </script>
 <script>
 /* KVOICE 1 = 息子向けアプリ 共通の こえ（きいて まる の こえ＝VOICEVOX もち子さん・0.8倍・この Mac の 中で 作った 録音）
@@ -1050,7 +1105,7 @@ window.KV.MAP = {
   var KJ = global.KJ || {};
   global.KJ = KJ;
 
-  KJ.APP_VERSION = 9;
+  KJ.APP_VERSION = 10;
   KJ.SCHEMA = 1;
   KJ.STORE_KEY = 'kokoro_junbi_v1';
 
@@ -1146,8 +1201,9 @@ window.KV.MAP = {
   var PRAISE = ['よく かんがえたね', 'トイくんと おなじだね', 'じぶんで えらべたね', 'ちゃんと おぼえて いたね', 'その とおり！'];
   KJ.PRAISE = PRAISE;
   KJ.BAN_WORDS = ['てんさい', 'あたまが いい', 'いちばん えらい', 'ごうかく', 'ぜったい'];
-  KJ.OSHII = 'おしい！ もう いちど かんがえて みよう';
-  KJ.OSHII2 = 'トイくんは こっちを えらんだよ';
+  KJ.HINT = 'といかけを よく きいて、トイくんなら どうするか かんがえてね';   /* もう いちど の とき */
+  KJ.NAOSETA = 'なおせたね';
+  KJ.OSHII2 = 'トイくんは こっちを えらんだよ';   /* もう いちど でも まちがえた とき */
 
   /* やくそく の 否定形さがし＝「ない」を 既定で こばみ、ゆるす 言いかたは 下の 一覧だけ（列挙で 否定語を さがす と もれる） */
   KJ.NEG_OK = ['きに しない', 'わからない'];
@@ -1392,6 +1448,7 @@ window.KV.MAP = {
     ok(s.sound === true && s.yobikata === 0 && s.shortMode === false, 'はじめの きろく');
     kblock('K4', function () { selfTestK4(ok, info); });
     kblock('K26', function () { selfTestK26(doc, ok, info); });
+    kblock('K21', function () { selfTestK21(doc, ok, info); });
     kblock('K30', function () { selfTestK30(doc, ok, info); });
     kblock('K34', function () { selfTestK34(doc, ok, info); });
     lines.unshift('PASS=' + pass + ' FAIL=' + fail);
@@ -1461,6 +1518,47 @@ window.KV.MAP = {
     info.push('K26 のぞいた=' + adults.length + 'こ（おとなの ボタン: ' + adults.join(',') + '）');
   }
 
+  /* K21（K23 も）＝まちがえたとき。その場で えらびなおせない→あとで もう いちど（ヒントつき・こたえの 場所が かわる）→それでも なら トイくんの こたえ */
+  function selfTestK21(doc, ok, info) {
+    var AG = global.AGAIN, u = KJ.ui, G, n, m, k, at, keepS, moved = 0, tried = 0, guard, near, last, sc, a0, r;
+    function el(id) { return doc.getElementById(id); }
+    function cards() { return el('choices').getElementsByTagName('button'); }
+    function good() { var i; for (i = 0; i < G.order.length; i++) { if (G.order[i].good) { return i; } } return -1; }
+    function bad() { return good() === 0 ? 1 : 0; }
+    function rights() { var i, c = 0, a = cards(); for (i = 0; i < a.length; i++) { if (a[i].className.indexOf('right') >= 0) { c++; } } return c; }
+    if (!u || !AG) { ok(false, 'K21 画面か 共通部品が ない'); return; }
+    keepS = u.state().shortMode; AG.gate = false; AG.until = 0;
+    for (m = 0; m < 2; m++) {
+      u.state().shortMode = m === 1; n = KJ.pickScenes(m === 1).length;
+      for (k = 0; k < n; k++) {
+        u.startQuiz(); G = u.round();
+        while (G.idx < k) { u.onChoice(good()); u.onNext(); }
+        a0 = good(); r = G.stars; u.onChoice(bad());
+        ok(G.done && G.stars === r && rights() === 0 && el('miss-next').style.display !== 'none' && el('reveal').style.display === 'none' && el('msg').textContent === 'おしい！ ' + AG.MSG, 'K21 1かいめ＝こたえを みせずに つぎへ ' + G.scenes[k].id);
+        u.onChoice(good()); ok(G.stars === r && rights() === 0, 'K21 そのばで えらびなおせない ' + G.scenes[k].id);
+        at = -1; for (guard = 0; guard < G.scenes.length; guard++) { if (G.scenes[guard].retry) { at = guard; } }
+        ok(at - k >= 2 && G.scenes[at].id === G.scenes[k].id, 'K23 おなじ ばめんが ' + (at - k) + 'つ あと ' + G.scenes[k].id);
+        ok(k < n - 1 ? G.scenes.length === n + 1 : (G.scenes.length === n + 2 && G.scenes[n].extra && G.scenes[n].id !== G.scenes[k].id), 'K23 さいごの ばめんの ときは おさらいを はさむ ' + G.scenes.length);
+        while (G.idx < at) { u.onNext(); if (G.idx < at) { u.onChoice(good()); } }
+        tried++; if (good() !== a0) { moved++; }
+        ok(el('msg').textContent === AG.HEAD + KJ.HINT && el('miss-next').style.display === 'none', 'K21 もう いちど＝ヒントが はじめから');
+        if (k % 2) { u.onChoice(good()); ok(G.done && el('msg').textContent === KJ.NAOSETA && G.stars - G.firstOk === 1, 'K21 なおせた＝☆'); }
+        else { u.onChoice(bad()); ok(G.done && rights() === 1 && el('msg').textContent === KJ.OSHII2 && G.stars === G.firstOk, 'K21 もう いちども まちがい＝トイくんの こたえを みせる'); }
+        ok(G.scenes.length === n + (k < n - 1 ? 1 : 2), 'K23 もう ふえない');
+      }
+      /* ぜんぶ まちがえても おわる・だいじな ことば 3つは そろう */
+      u.startQuiz(); G = u.round(); guard = 0; near = 0; last = '';
+      while (el('scr-magic').style.display === 'none' && guard < 40) { sc = G.scenes[G.idx]; if (sc.id === last) { near++; } last = sc.id; u.onChoice(bad()); if (G.scenes[G.idx].retry) { u.showReveal(); } u.onNext(); guard++; }
+      ok(guard >= n * 2 && guard <= n * 2 + 1 && near === 0 && G.fin === n && G.stars === 0 && G.got[0] && G.got[1] && G.got[2], 'K23 ぜんぶ まちがえても おわる（' + guard + 'ばめん・すぐ つづけて ' + near + '）');
+    }
+    ok(moved === tried, 'K23 こたえの ばしょが まえと かわる ' + moved + '／' + tried);
+    AG.gate = true; AG.hold(el('choices'), 2000, true); ok(AG.held() && el('choices').style.opacity === '0.45', 'K21 ヒントを みる あいだは おせない');
+    AG.gate = false; AG.hold(el('choices'), 0, false); ok(!AG.held() && el('choices').style.opacity === '', 'K21 あとは おせる');
+    AG.gate = true; u.state().shortMode = keepS; u.home();
+    info.push('K21 そのばで えらびなおせない・もう いちど は ヒントつき・2かいめで トイくんの こたえ（' + tried + 'かい）');
+    info.push('K23 まちがえた ばめんは あとで もう いちど（こたえの ばしょが かわる ' + moved + '／' + tried + '）');
+  }
+
   /* K34＝こえ（v6）。といかけは 画面に 出さず、きいて まる の こえ（KV）で 読む。こえの 一覧に 全部 ある・表に 無い 文は 0 */
   function selfTestK34(doc, ok, info) {
     var KV = global.KV, vt = voiceTexts(), set = {}, miss = [], i, y, t, n = 0, qt, okAll = true;
@@ -1511,7 +1609,7 @@ window.KV.MAP = {
 /* こころの じゅんび ―― 画面（ui.js・古い Safari で動く書き方だけ） */
 (function (global) {
   'use strict';
-  var KJ = global.KJ, doc = global.document, IMG = global.KJ_IMG || {};
+  var KJ = global.KJ, doc = global.document, IMG = global.KJ_IMG || {}, AG = global.AGAIN;   /* AG＝まちがえたとき の 共通部品（again.js） */
   var S = KJ.loadState();   /* きろく */
   var G = null;             /* いまの 1まわり */
   var screen = 'home';
@@ -1580,29 +1678,36 @@ window.KV.MAP = {
 
   /* ================= クイズ ================= */
   function startQuiz() {
-    G = { scenes: KJ.pickScenes(!!S.shortMode), idx: 0, tries: 0, done: false, stars: 0, order: [], got: [false, false, false] };
+    G = { scenes: KJ.pickScenes(!!S.shortMode), idx: 0, tries: 0, done: false, stars: 0, firstOk: 0, fin: 0, order: [], got: [false, false, false] };
+    G.planned = G.scenes.length;
     show('play');
     renderScene();
   }
   function paintStars() {
     var h = '', i;
     /* すすみぐあい＝玉（v5・数字と ほしの 列の かわり）。こたえた ばめんは ぬる */
-    if (ku('dots')) { global.KU.dots(el('play-dots'), G.scenes.length, G.done ? G.idx + 1 : G.idx); }
+    if (ku('dots')) { global.KU.dots(el('play-dots'), G.planned, G.fin); }   /* 玉の 数は かわらない。まちがえた ばめんは もう いちど が おわってから ぬる */
     for (i = 0; i < KJ.MAGIC.length; i++) { h += '<span class="' + (G.got[i] ? 'on' : '') + '">' + (i + 1) + '</span>'; }
     el('play-kotoba').innerHTML = 'ことば ' + h;
   }
   function renderScene() {
-    var sc = G.scenes[G.idx], box = el('choices'), opts, i, b, qi = el('q-img');
-    G.tries = 0; G.done = false;
+    var sc = G.scenes[G.idx], box = el('choices'), opts, i, b, t, at = 0, qi = el('q-img');
+    AG.stop(); el('miss-next').style.display = 'none';
+    G.tries = sc.retry ? 1 : 0; G.done = false;
     el('scr-play').className = 'screen';
-    setText(el('play-title'), sc.title);
+    setText(el('play-title'), sc.title);   /* 「もう いちど」は 下の ことば（msg）で 言う＝帯が 2ぎょうに なると 答えの 絵が ちいさくなる */
     paintStars();
     setImg(qi, sc.stem);
     qi.className = (sc.stem === 'toi') ? 'tiny' : '';
     setText(el('q-text'), KJ.fill(sc.q, yobi()));   /* といかけは 画面に 出さない（display:none）＝こえで 読む（v6） */
-    setText(el('msg'), ''); el('msg').className = 'msg';
-    opts = KJ.options(sc);
-    G.order = opts;
+    setText(el('msg'), sc.retry ? AG.HEAD + KJ.HINT : (sc.extra ? 'まえの ばめんの おさらい' : '')); el('msg').className = 'msg';
+    /* もう いちど＝こたえの 場所を かならず 前と かえる */
+    for (t = 0; t < 60; t++) {
+      opts = KJ.options(sc);
+      for (i = 0; i < opts.length; i++) { if (opts[i].good) { at = i; } }
+      if (!sc.retry || at !== sc.at) { break; }
+    }
+    G.order = opts; G.at = at;
     box.innerHTML = '';
     box.className = (opts.length > 2) ? 'three' : '';
     for (i = 0; i < opts.length; i++) {
@@ -1614,7 +1719,19 @@ window.KV.MAP = {
     }
     box.style.display = 'block';
     el('reveal').style.display = 'none'; el('reveal').className = 'reveal';
+    AG.hold(box, sc.retry ? 2000 : 500, !!sc.retry);
     sayQ();
+  }
+  /* 1回目の まちがい＝この ばめんは ここで いったん おわり。あとで もう いちど（しくみは 共通部品 again.js）。
+     さいごの ばめんで まちがえた ときは、あいだに 前に 出た ばめんの おさらいを 1つ はさむ */
+  function firstMiss() {
+    var g = G, i = G.idx, at = G.at;
+    G.tries++; G.done = true;
+    KJ.snd.play('oshii');
+    AG.put(G.scenes, G.idx, null, function () { var f = AG.clone(G.scenes[0]); f.retry = false; return f; }, function (rq) { rq.at = at; return rq; });
+    el('msg').className = 'msg warn';
+    setText(el('msg'), 'おしい！ ' + AG.MSG);
+    AG.later(function () { el('miss-next').style.display = 'inline-block'; }, 1200, function () { return G === g && G.idx === i && G.done; });
   }
   /* といかけを きいて まる の こえで 読む（しげ指示 12/19）。こえが 出せない ときは KV が おとなの 帯を 出す */
   function sayQ() {
@@ -1623,26 +1740,34 @@ window.KV.MAP = {
     KJ.snd.say(KJ.fill(sc.q, yobi()));
   }
   function onChoice(i) {
-    var cards = el('choices').getElementsByTagName('button'), card = cards[i], m = el('msg');
-    if (!G || G.done || !card || card.className.indexOf('wrong') >= 0) { return; }
+    var cards = el('choices').getElementsByTagName('button'), card = cards[i], m = el('msg'), sc = G && G.scenes[G.idx];
+    if (!G || G.done || !card) { return; }
     if (G.order[i].good) {
-      G.done = true; G.stars++;
+      G.done = true;
+      if (!sc.extra) { G.fin++; G.stars++; if (G.tries === 0) { G.firstOk++; } }   /* おさらい は 数えない */
       card.className = 'choice right';
       card.getElementsByTagName('span')[0].textContent = '✓ トイくんと おなじ';
       if (ku('sparkle')) { global.KU.sparkle(card); }   /* こたえた あとの 小さな 粒（K27・10個） */
       m.className = 'msg good';
-      setText(m, G.tries === 0 ? KJ.praise() : KJ.OSHII2);
+      setText(m, G.tries === 0 ? KJ.praise() : KJ.NAOSETA);
       KJ.snd.play('ok');
       later(function () { KJ.snd.play('star'); }, 450);
       paintStars();
       later(showReveal, 700);
     } else {
-      G.tries++;
       card.className = 'choice wrong';
-      card.getElementsByTagName('span')[0].textContent = '！ もう いちど';
+      card.getElementsByTagName('span')[0].textContent = '！ ちがう';
+      if (!sc.retry && !sc.extra) { firstMiss(); return; }
+      /* もう いちど でも まちがえた＝トイくんの こたえを 見せて、絵と やくそくへ */
+      G.tries++; G.done = true;
+      if (!sc.extra) { G.fin++; }
+      cards[G.at].className = 'choice right';
+      cards[G.at].getElementsByTagName('span')[0].textContent = '✓ トイくんの こたえ';
       m.className = 'msg warn';
-      setText(m, KJ.OSHII);
+      setText(m, KJ.OSHII2);
       KJ.snd.play('oshii');
+      paintStars();
+      later(showReveal, 2200);
     }
   }
   /* こたえの 絵の はば＝画面の たかさに あわせて できるだけ おおきく（絵は 1000×728） */
@@ -1758,9 +1883,9 @@ window.KV.MAP = {
     show('final');
     setImg(el('fin-img'), 'hug');
     setText(el('fin-title'), (S.name ? S.name + '、' : '') + 'じゅんび できたね！');
-    for (i = 0; i < G.scenes.length; i++) { h += '★'; }
+    for (i = 0; i < G.planned; i++) { h += (i < G.firstOk) ? '★' : (i < G.stars ? '☆' : '・'); }
     setText(el('fin-stars'), h);
-    if (ku('stars')) { global.KU.stars(el('fin-stars'), G.stars, G.stars, G.scenes.length); }   /* 字は 同じ ★。1つずつ 出す */
+    if (ku('stars')) { global.KU.stars(el('fin-stars'), G.firstOk, G.stars, G.planned); }   /* 字は 同じ ★。1つずつ 出す */
     setText(el('fin-msg'), y + 'から：「どんな ときも だいすき。' + y + 'は いつも こころの なかに いっしょに いるよ。」');
     setText(el('fin-hug'), 'ここで ぎゅっと しよう。');
     KJ.snd.play('finale');
@@ -1883,7 +2008,7 @@ window.KV.MAP = {
     on('play-back', function () { renderHome(); show('home'); });
     on('breath-back', function () { renderHome(); show('home'); });
     on('magic-back', function () { renderHome(); show('home'); });
-    on('next-btn', onNext);
+    on('next-btn', onNext); on('miss-next', onNext);
     on('say-btn', sayQ);
     on('rv-pic', toggleZoom);
     on('rv-zoom', toggleZoom);
@@ -1902,7 +2027,7 @@ window.KV.MAP = {
     on('fin-home', function () { renderHome(); show('home'); });
     el('choices').addEventListener('click', function (ev) {
       var t = ev.target, n = 0;
-      while (t && n < 4) { if (t.getAttribute && t.getAttribute('data-i') !== null) { onChoice(parseInt(t.getAttribute('data-i'), 10)); return; } t = t.parentNode; n++; }
+      while (t && n < 4) { if (t.getAttribute && t.getAttribute('data-i') !== null) { if (!AG.held()) { onChoice(parseInt(t.getAttribute('data-i'), 10)); } return; } t = t.parentNode; n++; }
     }, false);
     el('magic-list').addEventListener('click', function (ev) {
       var t = ev.target, n = 0;
